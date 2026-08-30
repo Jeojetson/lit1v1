@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>LitLens — Literature Solver</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LitLens">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{
+  --bg:#050505;
+  --bg2:#0b0506;
+  --panel:#12090b;
+  --panel2:#1a0d10;
+  --panel3:#220f14;
+  --line:#3d171d;
+  --line2:#6b212b;
+  --text:#f7f0f1;
+  --muted:#b89298;
+  --accent:#ff2a3d;
+  --accent2:#ff5a3d;
+  --accentSoft:rgba(255,42,61,.16);
+  --danger:#ff5d6b;
+  --warn:#ffb25a;
+  --good:#ff7f50;
+  --whiteCard:#fff7f8;
+  --shadow:0 18px 44px rgba(0,0,0,.45);
+  --glow:0 0 0 1px rgba(255,42,61,.3),0 0 26px rgba(255,42,61,.15);
+  --r:20px;
+}
+*{box-sizing:border-box}
+html{
+  background:var(--bg);
+  color-scheme:dark;
+}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(900px 360px at 50% -120px, rgba(255,52,70,.18), transparent 72%),
+    radial-gradient(700px 380px at 100% 0%, rgba(255,110,64,.08), transparent 65%),
+    linear-gradient(180deg,#070707 0%, #090405 45%, #050505 100%);
+  color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,select,textarea{font:inherit}
+button{touch-action:manipulation}
+button,.iconBtn,.ghostBtn,.solidBtn,.dangerBtn,.setTab,.seatTab,.navBtn,.playCard,.dealCard,.boardCard{
+  -webkit-appearance:none;
+  appearance:none;
+  transition:
+    transform .10s ease,
+    filter .14s ease,
+    box-shadow .14s ease,
+    border-color .14s ease,
+    background .14s ease,
+    color .14s ease,
+    opacity .14s ease;
+  min-height:44px;
+  outline:none;
+}
+button:focus-visible,.setTab:focus-visible,.seatTab:focus-visible,.navBtn:focus-visible,.boardCard:focus-visible{
+  box-shadow:0 0 0 3px rgba(255,77,92,.18), 0 0 0 1px rgba(255,77,92,.35);
+  border-color:var(--accent);
+}
+button:active,button.is-pressed,.setTab:active,.seatTab:active,.navBtn:active,.playCard:active,.dealCard:active,.boardCard:active{
+  transform:translateY(1px) scale(.98);
+  filter:brightness(1.09);
+}
+.app{
+  max-width:860px;
+  margin:auto;
+  min-height:100vh;
+  padding-bottom:96px;
+}
+header{
+  position:sticky;
+  top:0;
+  z-index:30;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:linear-gradient(180deg, rgba(8,8,8,.96), rgba(13,5,7,.9));
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(255,72,89,.14);
+  box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:
+    linear-gradient(135deg, #ff6a45 0%, #ff3043 45%, #a70d1f 100%);
+  color:white;
+  font-weight:1000;
+  letter-spacing:-.04em;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08), 0 10px 24px rgba(255,42,61,.22);
+}
+.brand h1{
+  font-size:18px;
+  margin:0;
+  letter-spacing:-.03em;
+  text-transform:uppercase;
+}
+.sub{
+  font-size:10px;
+  color:var(--muted);
+  margin-top:2px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.headerBtns{display:flex;gap:8px}
+.iconBtn,.ghostBtn,.solidBtn,.dangerBtn{
+  border:1px solid var(--line2);
+  color:var(--text);
+  border-radius:14px;
+  padding:10px 12px;
+  font-weight:850;
+  cursor:pointer;
+  position:relative;
+}
+.iconBtn,.ghostBtn{
+  background:
+    linear-gradient(180deg, rgba(36,14,18,.98), rgba(19,9,11,.98));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.iconBtn{
+  width:42px;height:42px;padding:0;display:grid;place-items:center;
+}
+.ghostBtn:hover,.iconBtn:hover{
+  border-color:#8e2c38;
+  background:linear-gradient(180deg, rgba(54,16,23,.98), rgba(28,10,13,.98));
+}
+.solidBtn{
+  border-color:#ff394e;
+  background:
+    linear-gradient(180deg, #ff5d45 0%, #ff3347 55%, #d0162b 100%);
+  color:#fff8f8;
+  box-shadow:0 8px 22px rgba(255,42,61,.22), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.solidBtn:hover{filter:brightness(1.04)}
+.solidBtn:active,.solidBtn.is-pressed{
+  box-shadow:0 3px 10px rgba(255,42,61,.16), inset 0 2px 4px rgba(0,0,0,.22);
+}
+.dangerBtn{
+  border-color:#9d3140;
+  background:linear-gradient(180deg, rgba(91,19,28,.92), rgba(55,11,17,.96));
+  color:#ffd7dc;
+}
+.ghostBtn:disabled,.solidBtn:disabled,.dangerBtn:disabled{opacity:.38;cursor:not-allowed}
+main{padding:12px}
+.screen{display:none}
+.screen.active{display:block}
+.card{
+  position:relative;
+  overflow:hidden;
+  background:
+    linear-gradient(180deg, rgba(24,10,13,.98), rgba(14,7,8,.98));
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  padding:15px;
+  box-shadow:var(--shadow);
+  margin-bottom:12px;
+}
+.card:before{
+  content:"";
+  position:absolute;
+  inset:0 auto auto 0;
+  width:100%;
+  height:2px;
+  background:linear-gradient(90deg, rgba(255,60,80,.92), rgba(255,132,92,.2), transparent 70%);
+}
+.flat{box-shadow:none}
+.row{display:flex;align-items:center;gap:9px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.eyebrow{
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  font-size:9px;
+  font-weight:950;
+  color:#d46b78;
+}
+.title{
+  font-weight:950;
+  letter-spacing:-.03em;
+  font-size:20px;
+  margin:3px 0;
+}
+.title.sm{font-size:16px}
+.small{font-size:12px}
+.tiny{font-size:10px}
+.muted{color:var(--muted)}
+.pill{
+  display:inline-flex;align-items:center;gap:5px;
+  border:1px solid var(--line2);
+  background:rgba(255,255,255,.03);
+  border-radius:999px;
+  padding:7px 9px;
+  font-size:10px;font-weight:900;
+  letter-spacing:.02em;
+}
+.pill.good{border-color:rgba(255,132,92,.42);background:rgba(255,132,92,.12);color:#ffd3bf}
+.pill.warn{border-color:rgba(255,178,90,.38);background:rgba(255,178,90,.1);color:#ffdca9}
+.pill.bad{border-color:rgba(255,93,107,.36);background:rgba(255,93,107,.11);color:#ffd1d7}
+.scoreStrip{
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:11px
+}
+.teamScore{
+  padding:12px 13px;
+  border:1px solid var(--line2);
+  border-radius:15px;
+  background:linear-gradient(180deg, rgba(34,12,16,.98), rgba(18,8,10,.98));
+  font-size:12px;
+  font-weight:850;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.teamScore:last-child{text-align:right}
+.scoreNum{
+  font-size:24px;
+  font-weight:1000;
+  color:#fff;
+}
+.vs{
+  font-size:9px;
+  color:#d37a86;
+  font-weight:950;
+  letter-spacing:.12em;
+}
+.turnHero{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.turnName{font-size:27px;font-weight:1000;letter-spacing:-.045em;line-height:1.02;margin-top:4px}
+.controllerBadge{
+  padding:10px 12px;
+  border:1px solid var(--line2);
+  border-radius:15px;
+  text-align:center;
+  min-width:96px;
+  background:linear-gradient(180deg, rgba(34,12,16,.98), rgba(14,7,8,.98));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.controllerBadge b{display:block;font-size:12px}
+.controllerBadge span{display:block;font-size:9px;color:var(--muted);margin-top:2px}
+.flow{
+  margin-top:11px;padding:11px 12px;border:1px dashed var(--line2);border-radius:14px;
+  font-size:11px;color:var(--muted);line-height:1.5;
+  background:linear-gradient(180deg, rgba(255,42,61,.04), rgba(255,255,255,.01));
+}
+.turnBar{display:flex;gap:7px;overflow:auto;scrollbar-width:none;margin-top:11px}
+.turnBar::-webkit-scrollbar{display:none}
+.playerChip{
+  flex:0 0 auto;
+  border:1px solid var(--line2);
+  border-radius:14px;
+  padding:8px 10px;
+  background:linear-gradient(180deg, rgba(30,11,14,.98), rgba(17,8,10,.98));
+  color:#c59aa1;
+  font-size:10px;
+  font-weight:900;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.playerChip.current{
+  border-color:var(--accent);
+  color:#fff;
+  background:linear-gradient(180deg, rgba(76,16,24,.96), rgba(33,11,14,.96));
+  box-shadow:var(--glow);
+}
+.playerChip.empty{opacity:.45}
+.heroAsk{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.bigAsk{font-size:25px;line-height:1.05;font-weight:1000;letter-spacing:-.045em;margin:5px 0 8px}
+.probRing{
+  width:76px;height:76px;border-radius:50%;display:grid;place-items:center;position:relative;
+  background:conic-gradient(var(--accent) var(--p), rgba(255,255,255,.07) 0);
+  box-shadow:0 0 26px rgba(255,42,61,.13);
+}
+.probRing:after{
+  content:"";position:absolute;inset:7px;border-radius:50%;
+  background:linear-gradient(180deg, rgba(23,10,12,.98), rgba(13,7,8,.98));
+  border:1px solid rgba(255,255,255,.03);
+}
+.probRing span{position:relative;z-index:1;font-weight:1000;font-size:17px}
+.probRing small{font-size:8px;color:var(--muted);display:block}
+.why{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.why span{
+  font-size:10px;border-radius:999px;padding:5px 8px;
+  background:rgba(255,58,73,.09);
+  border:1px solid rgba(255,58,73,.22);
+  color:#ffd4d8;
+}
+.actionRow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.note{
+  font-size:11px;line-height:1.55;color:var(--muted);padding:10px 11px;
+  border:1px dashed var(--line2);border-radius:14px;
+  background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,42,61,.03));
+}
+label.field{display:block;margin:0 0 10px}
+label.field>span{
+  display:block;font-size:10px;font-weight:900;color:#d58b96;margin-bottom:5px;
+  text-transform:uppercase;letter-spacing:.08em;
+}
+select,input[type=text],input[type=number],textarea{
+  width:100%;
+  border:1px solid var(--line2);
+  border-radius:13px;
+  background:linear-gradient(180deg, rgba(24,10,13,.98), rgba(13,8,9,.98));
+  color:var(--text);
+  padding:11px 12px;
+  outline:none;
+  font-size:16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.02);
+}
+textarea{min-height:72px;resize:vertical}
+select:focus,input:focus,textarea:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(255,77,92,.12), inset 0 1px 0 rgba(255,255,255,.03);
+}
+select:disabled,input:disabled{opacity:.55;color:#b79ca0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.setTabs,.seatTabs{display:flex;gap:6px;overflow:auto;scrollbar-width:none;padding-bottom:4px}
+.setTabs::-webkit-scrollbar,.seatTabs::-webkit-scrollbar{display:none}
+.setTab,.seatTab{
+  white-space:nowrap;
+  border:1px solid var(--line2);
+  border-radius:999px;
+  background:linear-gradient(180deg, rgba(28,11,14,.98), rgba(15,8,9,.98));
+  color:#cba0a6;
+  padding:8px 10px;
+  font-size:10px;
+  font-weight:900;
+  cursor:pointer;
+}
+.setTab.active,.seatTab.active{
+  border-color:var(--accent);
+  background:linear-gradient(180deg, rgba(88,19,29,.98), rgba(42,12,16,.98));
+  color:#fff;
+  box-shadow:var(--glow);
+}
+.setTab.disabled{opacity:.3}
+.cardPicker{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.playCard,.dealCard{
+  min-height:48px;
+  border:1px solid var(--line2);
+  border-radius:13px;
+  background:linear-gradient(180deg, rgba(31,11,14,.98), rgba(17,8,10,.98));
+  color:#fff5f5;
+  font-weight:1000;
+  cursor:pointer;
+  position:relative;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.02);
+}
+.playCard.red,.dealCard.red,.boardCard.red .rank{color:#ff9ca7}
+.playCard.selected{
+  border-color:var(--accent);
+  background:linear-gradient(180deg, rgba(104,21,32,.95), rgba(39,12,16,.98));
+  box-shadow:var(--glow), inset 0 0 0 1px rgba(255,255,255,.06);
+  transform:translateY(-1px);
+}
+.playCard:disabled{opacity:.28}
+.dealCard.mine{
+  border-color:var(--accent2);
+  background:linear-gradient(180deg, rgba(78,18,27,.96), rgba(30,11,14,.98));
+  box-shadow:0 0 0 1px rgba(255,90,61,.24);
+}
+.dealCard.other{opacity:.5}
+.dealCard .seatMark{
+  position:absolute;right:4px;bottom:2px;font-size:7px;color:#d1a0a7
+}
+.setupCounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:5px;margin:8px 0}
+.setupCount{
+  border:1px solid var(--line2);border-radius:12px;padding:8px 3px;text-align:center;font-size:9px;color:var(--muted);
+  background:linear-gradient(180deg, rgba(24,10,13,.98), rgba(13,8,9,.98));
+}
+.setupCount b{display:block;font-size:13px;color:var(--text)}
+.setupCount.good{
+  border-color:#9d3140;
+  background:linear-gradient(180deg, rgba(81,18,27,.9), rgba(30,11,14,.98));
+}
+.rec{
+  display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid rgba(255,255,255,.06)
+}
+.rec:first-child{border-top:0}
+.rankBadge{
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(180deg, rgba(92,21,31,.98), rgba(33,12,15,.98));
+  font-weight:1000;color:#fff;
+  border:1px solid var(--line2);
+}
+.meter{
+  height:7px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;margin-top:6px;
+  border:1px solid rgba(255,255,255,.03);
+}
+.meter i{
+  display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg, #ff8348, #ff3548);
+}
+.claimRow,.logItem{padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.claimRow:first-child,.logItem:first-child{border-top:0}
+.logItem{display:grid;grid-template-columns:28px 1fr;gap:9px}
+.logDot{
+  width:28px;height:28px;border-radius:9px;
+  background:linear-gradient(180deg, rgba(42,14,18,.98), rgba(22,9,11,.98));
+  display:grid;place-items:center;
+  border:1px solid var(--line2);
+}
+.boardSet{
+  padding:12px;border:1px solid var(--line);border-radius:17px;
+  background:linear-gradient(180deg, rgba(24,10,13,.95), rgba(11,7,8,.96));
+  margin-bottom:8px;
+}
+.boardCards{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px}
+.boardCard{
+  border:1px solid var(--line2);
+  border-radius:12px;
+  background:linear-gradient(180deg, rgba(28,11,14,.98), rgba(16,8,9,.98));
+  padding:8px 2px;text-align:center;min-width:0;cursor:pointer;
+}
+.boardCard:hover{border-color:#8e2c38}
+.boardCard .rank{font-size:13px;font-weight:1000}
+.boardCard .owner{font-size:7px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bottomNav{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  padding:7px 9px calc(7px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg, rgba(10,5,6,.9), rgba(10,5,6,.98));
+  backdrop-filter:blur(18px);
+  border-top:1px solid rgba(255,72,89,.14);
+}
+.navInner{max-width:860px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.navBtn{
+  border:1px solid transparent;
+  background:transparent;color:#c08d95;border-radius:14px;padding:7px 3px;font-size:9px;font-weight:900;
+}
+.navBtn b{display:block;font-size:18px;line-height:1.2}
+.navBtn.active{
+  color:#fff;
+  background:linear-gradient(180deg, rgba(74,17,26,.92), rgba(31,12,15,.95));
+  border-color:rgba(255,42,61,.28);
+  box-shadow:var(--glow);
+}
+.modal{
+  position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(0,0,0,.72);padding:10px;
+}
+.modal.show{display:flex}
+.sheet{
+  width:min(760px,100%);
+  max-height:92vh;
+  overflow:auto;
+  background:linear-gradient(180deg, rgba(22,10,12,.985), rgba(11,7,8,.99));
+  border:1px solid var(--line2);
+  border-radius:24px;
+  padding:17px;
+  box-shadow:0 24px 70px rgba(0,0,0,.65);
+  margin-bottom:max(0px,env(safe-area-inset-bottom));
+}
+.sheet:before{
+  content:"";
+  display:block;
+  width:100%;
+  height:2px;
+  margin:-17px -17px 15px;
+  background:linear-gradient(90deg, rgba(255,60,80,.95), rgba(255,132,92,.28), transparent 68%);
+}
+.sheetHandle{width:42px;height:4px;border-radius:999px;background:#6c2b33;margin:-2px auto 13px}
+.hr{
+  height:1px;
+  background:linear-gradient(90deg, transparent, rgba(255,72,89,.22), transparent);
+  margin:13px 0;
+}
+.teamSetup{
+  border:1px solid var(--line2);border-radius:16px;padding:11px;margin-bottom:8px;
+  background:linear-gradient(180deg, rgba(29,11,14,.98), rgba(14,8,9,.98));
+}
+.playerNames{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.emptyState{padding:22px 10px;text-align:center;color:var(--muted);font-size:12px}
+.toast{
+  position:fixed;z-index:200;left:50%;bottom:88px;transform:translateX(-50%) translateY(18px);opacity:0;transition:.2s;
+  background:linear-gradient(180deg, rgba(40,14,18,.98), rgba(20,8,11,.98));
+  border:1px solid var(--line2);border-radius:999px;padding:10px 13px;font-size:11px;font-weight:900;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 12px 32px rgba(0,0,0,.35);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.truthStatus{font-size:10px;padding:7px 9px;border-radius:11px;border:1px solid var(--line2);color:var(--muted);background:rgba(255,255,255,.02)}
+.auditToolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.auditToolbar .wide{grid-column:1/-1}
+.auditStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.auditStat{
+  border:1px solid var(--line2);border-radius:12px;padding:8px 6px;text-align:center;
+  background:linear-gradient(180deg, rgba(28,11,14,.98), rgba(15,8,9,.98));
+}
+.auditStat b{display:block;font-size:16px}
+.auditStat span{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.auditEntry{border-top:1px solid rgba(255,255,255,.06);padding:10px 0}
+.auditEntry:first-child{border-top:0}
+.auditSummary{
+  display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:start;cursor:pointer;list-style:none
+}
+.auditSummary::-webkit-details-marker{display:none}
+.auditSeq{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(180deg, rgba(44,14,18,.98), rgba(22,8,10,.98));
+  font-size:9px;font-weight:1000;color:#e8b5bc;
+  border:1px solid var(--line2);
+}
+.auditMain{min-width:0}
+.auditMain b{display:block;font-size:12px;line-height:1.35}
+.auditMeta{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.auditMeta span{
+  font-size:8px;border:1px solid var(--line2);border-radius:999px;padding:3px 5px;color:var(--muted);background:rgba(255,255,255,.02)
+}
+.auditTime{font-size:8px;color:var(--muted);white-space:nowrap;padding-top:2px}
+.auditDetails{
+  margin:8px 0 0 43px;padding:9px 10px;border:1px dashed var(--line2);border-radius:12px;
+  background:linear-gradient(180deg, rgba(255,255,255,.018), rgba(255,42,61,.03));
+  font-size:10px;line-height:1.55;color:var(--muted)
+}
+.auditDetails strong{color:var(--text)}
+.auditGrid{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px}
+.auditAlternatives{margin-top:7px}
+.auditAlternatives div{padding:4px 0;border-top:1px solid rgba(255,255,255,.05)}
+.auditAlternatives div:first-child{border-top:0}
+.auditEntry[data-type="ask"] .auditSeq{color:#ffd2d8}
+.auditEntry[data-type="solver"] .auditSeq{color:#ffd4bf}
+.auditEntry[data-type="claim"] .auditSeq{color:#ffe1a7}
+.auditEntry[data-type="undo"] .auditSeq,.auditEntry[data-type="correction"] .auditSeq{color:#ffb9c2}
+.winCard{
+  padding:15px;
+  background:
+    linear-gradient(180deg, rgba(31,10,13,.985), rgba(15,7,8,.99));
+  overflow:hidden;
+}
+.winCard:after{
+  content:"";
+  position:absolute;
+  inset:auto -20% -60% auto;
+  width:220px;height:220px;border-radius:50%;
+  background:radial-gradient(circle, rgba(255,42,61,.12), transparent 70%);
+  pointer-events:none;
+}
+.winTop{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px}
+.winTeam{min-width:0}
+.winTeam.right{text-align:right}
+.winPct{
+  font-size:28px;
+  font-weight:1000;
+  letter-spacing:-.05em;
+}
+.winLabel{
+  font-size:10px;
+  color:var(--muted);
+  font-weight:900;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+.winTie{text-align:center;font-size:9px;color:#d88792;padding-bottom:5px;font-weight:850;text-transform:uppercase;letter-spacing:.12em}
+.winTrack{
+  height:14px;border-radius:999px;overflow:hidden;display:flex;
+  background:#14090b;border:1px solid var(--line2);margin:10px 0 7px;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.24);
+}
+.winSegA{background:linear-gradient(90deg,#ff8e52,#ff3950)}
+.winSegTie{background:#4e2b30}
+.winSegB{background:linear-gradient(90deg,#ae1526,#711019)}
+.winMeta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:9px;color:var(--muted)}
+.tableCard{padding:13px}
+.tableHeader{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px}
+.teamRail{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:7px}
+.teamRailLabel{
+  font-size:9px;font-weight:1000;letter-spacing:.12em;text-transform:uppercase;color:#da7a86;margin:7px 2px 5px
+}
+.playerZone{
+  position:relative;border:1px solid var(--line2);border-radius:16px;
+  background:linear-gradient(180deg, rgba(28,11,14,.98), rgba(14,8,9,.98));
+  padding:9px;min-width:0;
+  transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.playerZone:before{
+  content:"";
+  position:absolute;inset:0 auto auto 0;
+  width:100%;height:1px;
+  background:linear-gradient(90deg, rgba(255,255,255,.08), transparent 70%);
+}
+.playerZone.current{
+  border-color:var(--accent);
+  background:linear-gradient(180deg, rgba(64,15,22,.97), rgba(22,8,11,.98));
+  box-shadow:var(--glow), inset 0 1px 0 rgba(255,255,255,.04);
+  transform:translateY(-1px);
+}
+.playerZone.moveFrom{border-color:rgba(255,178,90,.58)}
+.playerZone.moveTo{border-color:rgba(255,90,61,.74)}
+.playerZone.moveTo.current{border-color:var(--accent)}
+.playerTop{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.playerName{font-size:11px;font-weight:1000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playerCount{font-size:9px;color:var(--muted);white-space:nowrap}
+.miniHand{display:flex;gap:3px;flex-wrap:wrap;margin-top:7px;min-height:22px}
+.miniCard{
+  min-width:24px;height:26px;padding:0 4px;border-radius:7px;border:1px solid #8f3944;
+  background:linear-gradient(180deg, #fff7f8, #ffe8eb);
+  color:#111216;display:grid;place-items:center;font-size:9px;font-weight:1000;
+  box-shadow:0 1px 3px rgba(0,0,0,.28);
+}
+.miniCard.red{color:#be2c3f}
+.miniCard.hot{
+  animation:cardPulse .8s ease 1;
+  border-color:#ff7f50;
+  box-shadow:0 0 0 2px rgba(255,90,61,.25),0 4px 14px rgba(255,90,61,.18);
+}
+.miniBack{
+  width:18px;height:24px;border-radius:5px;border:1px solid #6d2c36;
+  background:repeating-linear-gradient(45deg,#320f15,#320f15 3px,#59151f 3px,#59151f 6px);
+}
+.seatNow{
+  font-size:7px;border-radius:999px;padding:3px 5px;background:rgba(255,42,61,.14);color:#ffd1d6;border:1px solid rgba(255,42,61,.26)
+}
+.moveCenter{
+  margin:8px 0;padding:11px 12px;border:1px solid var(--line2);border-radius:15px;
+  background:linear-gradient(90deg, rgba(255,115,70,.07), rgba(255,42,61,.05));
+  display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center
+}
+.moveNode{font-size:10px;font-weight:1000;white-space:nowrap}
+.moveArrow{text-align:center;min-width:0}
+.moveArrow b{display:block;font-size:16px;letter-spacing:.04em}
+.moveArrow span{display:block;font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moveOutcome{font-size:9px;font-weight:1000;border-radius:999px;padding:5px 7px;border:1px solid var(--line2)}
+.moveOutcome.hit{color:#ffd4bf;border-color:rgba(255,127,80,.28);background:rgba(255,127,80,.08)}
+.moveOutcome.miss{color:#ffd0d6;border-color:rgba(255,93,107,.25);background:rgba(255,93,107,.08)}
+.branchCard{box-shadow:none}
+.branchGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.branch{
+  border:1px solid var(--line2);border-radius:15px;padding:11px;
+  background:linear-gradient(180deg, rgba(27,11,14,.98), rgba(15,8,9,.98));
+}
+.branch.hit{border-color:rgba(255,127,80,.28)}
+.branch.miss{border-color:rgba(255,93,107,.25)}
+.branchTitle{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:1000}
+.branchProb{font-size:15px}
+.branchLine{font-size:10px;color:var(--muted);line-height:1.45;margin-top:6px}
+.branchLine b{color:var(--text)}
+.recBranches{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.recBranches span{
+  font-size:8px;border:1px solid var(--line2);border-radius:999px;padding:3px 5px;color:#d4a4ab;background:rgba(255,255,255,.02)
+}
+.engineDiag{display:grid;gap:8px;margin-top:10px}
+.diagRow{
+  display:grid;grid-template-columns:minmax(105px,.8fr) 1.5fr auto;gap:9px;align-items:center;padding:8px 0;border-top:1px solid rgba(255,255,255,.06)
+}
+.diagRow:first-child{border-top:0}
+.diagBar{
+  height:6px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid rgba(255,255,255,.03)
+}
+.diagBar i{
+  display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff8348,#ff3548)
+}
+.styleTag{
+  font-size:9px;font-weight:1000;padding:4px 6px;border-radius:999px;border:1px solid var(--line2);color:#d7a2aa;background:rgba(255,255,255,.02)
+}
+@keyframes cardPulse{
+  0%{transform:scale(.82);opacity:.4}
+  45%{transform:scale(1.12)}
+  100%{transform:scale(1);opacity:1}
+}
+@media (hover:hover) and (pointer:fine){
+  .playerZone:hover{border-color:#8e2c38}
+  .boardCard:hover,.playCard:hover,.dealCard:hover{border-color:#9e3140;filter:brightness(1.03)}
+}
+@media(max-width:470px){
+  main{padding:9px}
+  .card{padding:13px;border-radius:18px}
+  .grid2,.actionRow,.playerNames{grid-template-columns:1fr}
+  .bigAsk{font-size:22px}
+  .turnName{font-size:23px}
+  .probRing{width:68px;height:68px}
+  .cardPicker,.boardCards{gap:4px}
+  .setupCounts{grid-template-columns:repeat(3,1fr)}
+  .playCard,.dealCard{min-height:44px}
+  .winPct{font-size:23px}
+  .tableCard{padding:10px}
+  .teamRail{gap:4px}
+  .playerZone{padding:7px;border-radius:13px}
+  .playerName{font-size:9px}
+  .playerCount{font-size:7px}
+  .miniHand{gap:2px}
+  .miniCard{min-width:20px;height:23px;font-size:8px;padding:0 3px}
+  .moveCenter{grid-template-columns:1fr auto 1fr;padding:8px}
+  .moveNode{font-size:8px;overflow:hidden;text-overflow:ellipsis}
+  .branchGrid{grid-template-columns:1fr}
+  .winMeta{font-size:8px}
+}
+
+/* Mobile GitHub Pages pass */
+.legacyHidden{display:none!important}
+.turnStrip{margin-bottom:11px;padding:11px 12px;border:1px solid var(--line2);border-radius:16px;background:linear-gradient(180deg,rgba(31,11,14,.98),rgba(15,8,9,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+.turnCompact{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:10px}.turnPulse{width:7px;height:36px;border-radius:999px;background:#74202b;box-shadow:0 0 0 1px rgba(255,255,255,.03)}.turnPulse.mine{background:var(--accent);box-shadow:0 0 16px rgba(255,42,61,.48)}.turnCopy{min-width:0}.turnCopy .turnName{font-size:19px;margin:1px 0 2px}.turnBadge{font-size:8px;font-weight:1000;letter-spacing:.08em;border:1px solid var(--line2);border-radius:999px;padding:6px 7px;color:#f4bbc3;background:rgba(255,42,61,.07);white-space:nowrap}.seatStatus{margin-top:7px}.seatStatus summary,.advancedPanel summary,.settingsDetails summary{list-style:none;cursor:pointer;color:var(--muted);font-size:11px;font-weight:850;min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:8px}.seatStatus summary::-webkit-details-marker,.advancedPanel summary::-webkit-details-marker,.settingsDetails summary::-webkit-details-marker{display:none}.seatStatus summary:after,.settingsDetails summary:after{content:'›';font-size:20px;line-height:1;transition:transform .15s ease}.seatStatus[open] summary:after,.settingsDetails[open] summary:after{transform:rotate(90deg)}
+.actionCard{border-color:#55202a}.actionLabel{font-size:9px;font-weight:1000;letter-spacing:.15em;color:#ff6e7e;margin-bottom:6px}.askedCard{color:#fff;background:linear-gradient(90deg,#ff6549,#ff2e43);-webkit-background-clip:text;background-clip:text;color:transparent}.primaryWide{width:100%;margin-top:11px}.branchHint{display:grid;gap:5px;margin:10px 0}.branchHint span{font-size:10px;color:var(--muted);padding:7px 9px;border-left:2px solid #73232d;background:rgba(255,255,255,.018)}.branchHint b{color:#fff}.outcomeButtons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.outcomeButtons button{min-height:52px;font-size:13px;letter-spacing:.05em}.missBtn{border-color:#7a2833;color:#ffd7dc}.waitingAction{display:flex;align-items:center;justify-content:space-between;gap:14px}.waitMark{font-size:24px;color:#ff374b;animation:waitPulse 1.6s ease-in-out infinite}@keyframes waitPulse{50%{opacity:.35;transform:scale(.8)}}
+.quickBar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 12px}.quickBar .ghostBtn{flex:1}.quickBar .pill{white-space:nowrap}
+.forecastHead{display:flex;align-items:center;justify-content:space-between;gap:8px}.forecastLive{font-size:8px;letter-spacing:.15em;font-weight:1000;color:#ff9ba7;border:1px solid rgba(255,42,61,.34);border-radius:999px;padding:5px 7px;background:rgba(255,42,61,.08)}.scoreInline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px;color:var(--muted);font-size:9px}.scoreInline b{font-size:14px;color:#fff}.scoreInline i{font-style:normal;color:#6c373e}.winCard .winTop{margin-top:8px}
+.advancedPanel,.settingsDetails{border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(22,9,11,.96),rgba(12,7,8,.96));padding:7px 12px;margin-bottom:11px}.advancedPanel[open],.settingsDetails[open]{border-color:var(--line2)}.advancedPanel summary{min-height:42px;color:#dca4ac}.advancedPanel .engineDiag{padding-bottom:6px}
+#manualCard[style*="display: none"],#botCard[style*="display: none"]{margin:0!important;padding:0!important;border:0!important}
+.bottomNav{padding-bottom:calc(7px + max(env(safe-area-inset-bottom),4px))}.navBtn{min-height:51px}.navBtn b{margin-bottom:2px}
+body{overscroll-behavior-y:none}.sheet{padding-bottom:calc(17px + env(safe-area-inset-bottom))}
+@media(max-width:600px){
+  .app{padding-bottom:88px}.brand h1{font-size:16px}.sub{font-size:8px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo{width:36px;height:36px}.headerBtns .iconBtn{width:38px;height:38px;min-height:38px}
+  main{padding:8px}.card{margin-bottom:9px;padding:12px;border-radius:16px}.winCard{padding:12px}.winPct{font-size:25px}.winMeta{font-size:8px}.turnStrip{margin-bottom:9px;border-radius:14px}.heroAsk{grid-template-columns:minmax(0,1fr) 68px}.bigAsk{font-size:21px}.probRing{width:66px;height:66px}.why{gap:4px}.why span{font-size:9px;padding:4px 6px}
+  .tableCard{padding:9px}.tableHeader .title{font-size:14px}.tableHeader .ghostBtn{padding:8px 9px;min-height:38px;font-size:10px}.teamRail{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.playerZone{padding:6px;border-radius:11px}.playerName{font-size:8px}.playerCount{font-size:7px}.miniHand{gap:2px;margin-top:5px}.miniCard{min-width:18px;height:22px;font-size:7px;padding:0 2px;border-radius:5px}.miniBack{width:14px;height:20px}.seatNow{font-size:6px;padding:2px 4px}.moveCenter{padding:7px 8px;margin:6px 0}.moveArrow span{font-size:8px}.teamRailLabel{margin:5px 2px 4px}
+  .setTabs{margin-left:-2px;margin-right:-2px}.setTab{padding:7px 9px}.cardPicker{gap:5px}.playCard{min-height:46px}.quickBar{margin-top:0}.quickBar .ghostBtn{min-height:46px}
+  .rec{grid-template-columns:30px minmax(0,1fr) auto;gap:8px}.rankBadge{width:30px;height:30px}.recBranches{display:none}.claimRow .small{font-size:10px;line-height:1.45}.auditStats{grid-template-columns:repeat(2,1fr)}.auditToolbar{grid-template-columns:1fr 1fr}.auditToolbar label.field{grid-column:1/-1;margin-bottom:0}.auditSummary{grid-template-columns:31px minmax(0,1fr) auto}.auditSeq{width:31px;height:31px}.auditDetails{margin-left:0}.auditGrid{grid-template-columns:1fr}
+  .playerNames,.grid2{grid-template-columns:1fr}.sheet{border-radius:20px 20px 0 0;max-height:94vh;margin-bottom:-10px;padding-left:14px;padding-right:14px}.modal{padding:10px 0 0}.teamSetup{padding:9px}.dealCard{min-height:46px}.setupCounts{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:350px){.winPct{font-size:22px}.teamRail{gap:3px}.playerZone{padding:5px}.miniCard{min-width:16px}.turnBadge{display:none}.turnCompact{grid-template-columns:7px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+.friendBotPanel{border:1px solid var(--line2);border-radius:16px;padding:12px;margin:10px 0;background:linear-gradient(180deg,rgba(42,12,17,.72),rgba(16,8,9,.94));position:relative;overflow:hidden}.friendBotPanel:before{content:"";position:absolute;inset:0 auto auto 0;width:100%;height:1px;background:linear-gradient(90deg,var(--accent),transparent 68%)}.friendUploadRow{display:grid;grid-template-columns:1fr auto;gap:8px;margin:10px 0 8px}.uploadBtn{min-height:46px;border:1px dashed #a33240;border-radius:13px;background:rgba(255,42,61,.07);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:950;cursor:pointer;color:#ffd8dc;transition:.12s ease}.uploadBtn:active{transform:scale(.985);background:rgba(255,42,61,.13)}.friendBotStatus{padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:#0d0809;color:var(--muted);font-size:10px;line-height:1.45;margin-bottom:7px;word-break:break-word}.friendBotStatus.good{border-color:rgba(255,83,75,.42);color:#ffd5d1;background:rgba(255,71,61,.06)}.friendBotStatus.bad{border-color:rgba(255,93,107,.42);color:#ffd0d6;background:rgba(255,93,107,.06)}.friendBotStatus.loading{border-color:rgba(255,178,90,.4);color:#ffe0b5}.friendBotPanel code{font-size:.92em;color:#ffb7bd}.friendRuntimeLine{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:7px}.friendSpinner{display:inline-block;width:10px;height:10px;border:2px solid rgba(255,255,255,.15);border-top-color:var(--accent);border-radius:50%;animation:friendSpin .7s linear infinite}@keyframes friendSpin{to{transform:rotate(360deg)}}
+@media(max-width:470px){.friendUploadRow{grid-template-columns:1fr}.friendUploadRow .ghostBtn{width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="top"><div class="brand"><div class="logo">L</div><div><h1>LitLens</h1><div class="sub" id="headerSub">Literature solver</div></div></div><div class="headerBtns"><button class="iconBtn" id="undoBtn" title="Undo" aria-label="Undo last game action">↶</button><button class="iconBtn" id="settingsBtn" title="Settings" aria-label="Open settings">⚙</button></div></div></header>
+<main>
+<section class="screen active" id="playScreen">
+  <div class="card winCard" id="winProbability"></div>
+  <div class="turnStrip" id="turnCard"></div>
+  <div class="card actionCard" id="botCard"></div>
+  <div class="card actionCard" id="manualCard"></div>
+  <div class="card tableCard" id="tableViz"></div>
+  <div class="quickBar"><button class="ghostBtn" id="manualClaimBtn">Declare / record a set</button><span class="pill" id="claimHint"></span></div>
+  <div id="scoreStrip" class="scoreStrip legacyHidden" aria-hidden="true"></div>
+  <div class="card branchCard legacyHidden" id="movePreview" aria-hidden="true"></div>
+  <button id="recomputeBtn" class="legacyHidden" aria-hidden="true" tabindex="-1">Recompute</button>
+</section>
+<section class="screen" id="strategyScreen">
+  <div class="card"><div class="row between"><div><div class="eyebrow">Solver</div><div class="title">Best moves</div></div><span class="pill good" id="modelBadge"></span></div><div class="small muted" style="margin-top:6px">Ranked from the active solver perspective using only information that seat is allowed to know.</div><div id="strategyList" style="margin-top:8px"></div></div>
+  <div class="card"><div class="row between"><div><div class="eyebrow">Claim radar</div><div class="title sm">Declaration opportunities</div></div><span class="pill">joint worlds</span></div><div id="claimRadar"></div></div>
+  <details class="advancedPanel"><summary><span>Advanced engine details</span><span class="pill" id="engineDepthBadge"></span></summary><div id="engineDiagnostics" class="engineDiag"></div></details>
+</section>
+<section class="screen" id="boardScreen">
+  <div class="card"><div class="row between"><div><div class="eyebrow">Beliefs</div><div class="title">Likely card locations</div></div><span class="pill" id="perspectiveBadge"></span></div><div class="small muted" style="margin-top:6px">Probabilities are inferred from the public history. Known cards are exact.</div></div><div id="boardSets"></div>
+</section>
+<section class="screen" id="logScreen"><div class="card"><div class="row between wrap"><div><div class="eyebrow">Match log</div><div class="title">Actions & audit</div></div><span class="pill good" id="auditIntegrityBadge">public-safe</span></div><div class="small muted" style="margin-top:6px">Every move, result, turn change, and solver decision in order.</div><div class="auditStats" id="auditStats"></div><div class="auditToolbar"><label class="field"><span>Filter</span><select id="logFilter"><option value="all">All entries</option><option value="actions">Asks + claims</option><option value="solver">Solver decisions</option><option value="turns">Turn changes</option><option value="system">Setup / corrections / undo</option></select></label><label class="field"><span>Search</span><input id="logSearch" type="text" placeholder="player, card, half-suit…"></label><button class="ghostBtn" id="exportTxtBtn">TXT</button><button class="ghostBtn" id="exportJsonBtn">JSON</button></div><div id="logList"></div></div></section>
+</main>
+</div>
+<nav class="bottomNav"><div class="navInner"><button class="navBtn active" data-screen="play"><b>♣</b>Play</button><button class="navBtn" data-screen="strategy"><b>◎</b>Moves</button><button class="navBtn" data-screen="board"><b>▦</b>Cards</button><button class="navBtn" data-screen="log"><b>≡</b>Log</button></div></nav>
+
+<div class="modal" id="setupModal"><div class="sheet"><div class="sheetHandle"></div><div class="eyebrow">Game setup</div><div class="title">Choose how you’re playing</div>
+<label class="field" style="margin-top:10px"><span>Mode</span><select id="matchMode"><option value="live" selected>Live Assist · LitLens plays my seat vs real people</option><option value="threes">3v3 Arena · bot vs bot / full referee deal</option></select></label>
+<div class="note" id="modeNote"></div>
+<div id="liveSeatWrap" style="margin-top:10px"><label class="field"><span>Your seat</span><select id="liveSeat"><option value="0">A1</option><option value="2">A2</option><option value="4">A3</option></select></label></div>
+<div class="hr"></div>
+<div class="grid2">
+  <div class="teamSetup"><label class="field"><span>Team A name</span><input id="teamAName" type="text" value="My Team"></label><label class="field arenaControllerOnly"><span>Team A controller</span><select id="teamAController"><option value="litlens">LitLens bot · auto moves</option><option value="friend">Uploaded Friend Bot · player.py</option><option value="external">External / manual bot</option></select></label></div>
+  <div class="teamSetup"><label class="field"><span>Team B name</span><input id="teamBName" type="text" value="Opponents"></label><label class="field arenaControllerOnly"><span>Team B controller</span><select id="teamBController"><option value="external" selected>External / manual bot</option><option value="litlens">LitLens bot · auto moves</option><option value="friend">Uploaded Friend Bot · player.py</option></select></label></div>
+</div>
+<div class="friendBotPanel arenaControllerOnly" data-friend-panel>
+  <div class="row between wrap"><div><div class="eyebrow">Python bot slot</div><div class="title sm">Friend Bot · player.py</div></div><span class="pill" data-friend-pill>not loaded</span></div>
+  <div class="small muted" style="margin-top:5px">Upload one <b>player.py</b> containing <code>class Player</code>. Its method names and inputs/outputs must match the Player contract; the strategy implementation is entirely up to the bot.</div>
+  <div class="friendUploadRow"><label class="uploadBtn"><input type="file" accept=".py,text/x-python" data-friend-upload hidden><span>Upload player.py</span></label><button class="ghostBtn" type="button" data-friend-remove>Remove</button></div>
+  <div class="friendBotStatus" data-friend-status>Choose a player.py to validate it.</div>
+  <div class="tiny muted">Runs locally in a background Python/WebAssembly worker. Upload only code you trust.</div>
+</div>
+<div class="playerNames" id="setupNames"></div>
+<label class="field"><span>Starting turn</span><select id="startTurn"></select></label>
+<div class="hr"></div>
+<div class="row between"><div><div class="eyebrow" id="dealEyebrow">Your private hand</div><div class="title sm" id="dealSeatTitle">A1 hand</div></div><span class="pill" id="dealCounter">0 / 8</span></div>
+<div class="seatTabs" id="dealSeatTabs" style="margin-top:9px"></div><div class="setupCounts" id="setupCounts"></div>
+<label class="field"><span>Quick paste (example: AS 10H QD 7C)</span><textarea id="handPaste" placeholder="Paste card codes, then tap Apply"></textarea></label>
+<button class="ghostBtn" id="applyPasteBtn" style="width:100%;margin-bottom:10px">Apply pasted hand</button>
+<div id="dealGrid"></div>
+<div class="note" id="dealValidation" style="margin-top:11px"></div>
+<button class="solidBtn" id="startArenaBtn" style="width:100%;margin-top:11px">Start game</button></div></div>
+
+<div class="modal" id="settingsModal"><div class="sheet"><div class="sheetHandle"></div><div class="row between"><div><div class="eyebrow">Settings</div><div class="title">Game & solver</div></div><button class="iconBtn closeModal" aria-label="Close settings">✕</button></div><div class="grid2" id="controllerSettingsGrid" style="margin-top:10px"><label class="field"><span>Team A controller</span><select id="settingsTeamA"><option value="litlens">LitLens bot</option><option value="friend">Uploaded Friend Bot</option><option value="external">External / manual</option></select></label><label class="field"><span>Team B controller</span><select id="settingsTeamB"><option value="litlens">LitLens bot</option><option value="friend">Uploaded Friend Bot</option><option value="external">External / manual</option></select></label></div><div class="friendBotPanel" id="settingsFriendBotPanel" data-friend-panel><div class="row between wrap"><div><div class="eyebrow">Python bot slot</div><div class="title sm">Uploaded Friend Bot</div></div><span class="pill" data-friend-pill>not loaded</span></div><div class="friendUploadRow"><label class="uploadBtn"><input type="file" accept=".py,text/x-python" data-friend-upload hidden><span>Replace player.py</span></label><button class="ghostBtn" type="button" data-friend-remove>Remove</button></div><div class="friendBotStatus" data-friend-status>No bot loaded.</div></div><label class="field"><span>Solver strength</span><select id="solverSamples"><option value="1500">Fast · 1,500 worlds</option><option value="5000">Strong · 5,000 worlds</option><option value="12000" selected>MacBook · 12,000 worlds</option><option value="24000">Maximum · 24,000 worlds</option></select></label><details class="settingsDetails"><summary>Opponent modeling & play styles</summary><div id="skillSettings" style="margin-top:10px"></div><div class="note">Adaptive is the best default. Change these only when you want LitLens to model a player’s tendencies differently.</div></details><details class="settingsDetails"><summary>Fix a mistaken turn</summary><div class="grid2" style="margin-top:10px"><select id="correctTurnSelect"></select><button class="ghostBtn" id="correctTurnBtn">Set turn</button></div><div class="note">Use only after a data-entry mistake. Normal HIT/MISS results change turns automatically.</div></details><button class="dangerBtn" id="newGameBtn" style="width:100%;margin-top:12px">Start a new game</button></div></div>
+
+<div class="modal" id="claimModal"><div class="sheet"><div class="sheetHandle"></div><div class="row between"><div><div class="eyebrow">Declaration</div><div class="title">Enter bot's claimed holders</div></div><button class="iconBtn closeModal">✕</button></div><label class="field" style="margin-top:11px"><span>Half-suit</span><select id="claimSetSelect"></select></label><div id="liveClaimResultWrap" style="display:none"><label class="field"><span>Official result</span><select id="liveClaimResult"><option value="0">Team A wins the set</option><option value="1">Team B wins the set</option><option value="x">Forfeited / neither team scores</option></select></label><div class="note" style="margin-bottom:10px">After a real-life declaration, enter the actual revealed holder of each card so hand counts stay exact.</div></div><div id="claimAssignments"></div><div class="note">Arena mode resolves against the hidden referee deal. Live Assist instead records the official result and the revealed actual holders.</div><button class="solidBtn" id="resolveClaimBtn" style="width:100%;margin-top:11px">Resolve declaration</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+'use strict';
+const SUITS=[{id:'S',sym:'♠',name:'Spades',red:false},{id:'H',sym:'♥',name:'Hearts',red:true},{id:'D',sym:'♦',name:'Diamonds',red:true},{id:'C',sym:'♣',name:'Clubs',red:false}];
+const LOW=['2','3','4','5','6','7'],HIGH=['9','10','J','Q','K','A'];
+const SETS=SUITS.flatMap(s=>[{id:s.id+'L',suit:s,band:'Low',ranks:LOW},{id:s.id+'H',suit:s,band:'High',ranks:HIGH}]);
+const CARDS=SETS.flatMap(set=>set.ranks.map(rank=>({key:rank+set.suit.id,rank,suit:set.suit,setId:set.id})));
+const cardByKey=Object.fromEntries(CARDS.map(c=>[c.key,c])),setById=Object.fromEntries(SETS.map(s=>[s.id,s]));
+const STORAGE='litlens-pro-v6';
+const MODE_CONFIG={live:{label:'Live Assist 3v3',players:6,cards:8},threes:{label:'3v3 Arena',players:6,cards:8}};
+const COMPUTE_PRESETS={1500:{samples:1500,depth:1,topK:8,branchParticles:700},5000:{samples:5000,depth:2,topK:12,branchParticles:1200},12000:{samples:12000,depth:3,topK:16,branchParticles:1800},24000:{samples:24000,depth:3,topK:24,branchParticles:2800}};
+const STYLE_PROFILES={
+ adaptive:{label:'Adaptive',hit:1,info:1,lock:1,void:1,ko:1,cont:1,sweep:1,strip:1,handoff:1,conceal:1,control:1},
+ balanced:{label:'Balanced',hit:1.03,info:.95,lock:1,void:1,ko:1,cont:1,sweep:.9,strip:.9,handoff:1,conceal:1,control:1},
+ hunter:{label:'Probability hunter',hit:1.35,info:.55,lock:.82,void:.75,ko:1.1,cont:1.15,sweep:.5,strip:.8,handoff:.7,conceal:.55,control:.9},
+ detective:{label:'Information grinder',hit:.78,info:1.75,lock:.85,void:.8,ko:.7,cont:.82,sweep:1.5,strip:.65,handoff:1.02,conceal:.9,control:1.15},
+ lockout:{label:'Lockout / control',hit:.95,info:.9,lock:1.15,void:1.05,ko:1.15,cont:.9,sweep:1.05,strip:.75,handoff:1.75,conceal:1.05,control:1.2},
+ pressure:{label:'Strip miner',hit:1.08,info:.72,lock:1.35,void:1.7,ko:1.35,cont:1.35,sweep:.55,strip:1.8,handoff:.82,conceal:.55,control:1.05},
+ stealth:{label:'Stealth / signaling',hit:.9,info:1.2,lock:.95,void:.85,ko:.8,cont:.9,sweep:1.55,strip:.75,handoff:1.12,conceal:2,control:1.08}
+};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],clone=o=>JSON.parse(JSON.stringify(o));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),pct=x=>`${Math.round(clamp(x,0,1)*100)}%`,teamOf=i=>i%2;
+const setCards=id=>{const s=setById[id];return s.ranks.map(r=>r+s.suit.id)},setName=id=>{const s=setById[id];return `${s.band} ${s.suit.sym}`},cardLabel=k=>{const c=cardByKey[k];return c?`${c.rank}${c.suit.sym}`:k};
+let state=null,setupMode='live',setupHands=Array.from({length:6},()=>new Set()),setupSeat=0,setupLiveSeat=0,ui={screen:'play',askSet:'SL',askCard:null,truthVisible:true},autoToken=0,beliefCache=new Map(),decisionCache=new Map();
+function defaultPlayers(n=6){const cards=48/n;return Array.from({length:n},(_,i)=>{const t=teamOf(i),num=Math.floor(i/2)+1,label=`${t?'B':'A'}${num}`;return{name:label,count:cards,skill:1,style:'adaptive',seatLabel:label}})}
+function freshState(n=6,mode='live'){const preset=COMPUTE_PRESETS[12000];return{version:7,gameId:`${Date.now()}-${Math.random().toString(36).slice(2)}`,mode,liveSeat:0,players:defaultPlayers(n),teamNames:mode==='live'?['My Team','Opponents']:['Our Bot','Friend Bot'],teamControllers:mode==='live'?['external','external']:['litlens','external'],hands:Array.from({length:n},()=>[]),initialHands:null,current:0,claimed:{},scores:[0,0],events:[],log:[],audit:[],auditSeq:0,history:[],revealed:{},solverSamples:preset.samples,searchDepth:preset.depth,searchTopK:preset.topK,branchParticles:preset.branchParticles,pendingTurnChoice:null,started:false}}
+function teamName(t){return state.teamNames[t]||`Team ${t?'B':'A'}`}function controllerFor(i){return state.teamControllers[teamOf(i)]}
+const FRIEND_BOT_STORE='litlens-friend-bot-v1';
+let friendBotRecord=null,friendWorker=null,friendReqSeq=0,friendPending=new Map(),friendRuntimeStatus='idle',friendRuntimeMessage='',friendMatchSignature=null,friendBusy=false;
+function loadFriendBotRecord(){try{const raw=localStorage.getItem(FRIEND_BOT_STORE);friendBotRecord=raw?JSON.parse(raw):null;if(!friendBotRecord?.source||!friendBotRecord?.validation?.ok)friendBotRecord=null}catch(e){friendBotRecord=null}}
+loadFriendBotRecord();
+function friendBotAvailable(){return !!(friendBotRecord?.source&&friendBotRecord?.validation?.ok)}
+function friendBotSelectedInSetup(){if(setupMode!=='threes')return false;return $('#teamAController')?.value==='friend'||$('#teamBController')?.value==='friend'}
+function friendControlledSeats(){if(!state||state.mode!=='threes')return[];const out=[];if(state.teamControllers[0]==='friend')out.push(0,2,4);if(state.teamControllers[1]==='friend')out.push(1,3,5);return out}
+function resetFriendWorker(){if(friendWorker){try{friendWorker.terminate()}catch(e){}}for(const [,p] of friendPending)p.reject(new Error('Friend bot runtime reset'));friendPending.clear();friendWorker=null;friendMatchSignature=null;friendRuntimeStatus='idle';friendRuntimeMessage=''}
+function ensureFriendWorker(){if(friendWorker)return friendWorker;friendWorker=new Worker('./friend-bot-worker.js');friendWorker.onmessage=e=>{const d=e.data||{};if(d.type==='status'){friendRuntimeStatus=d.status||'loading';friendRuntimeMessage=d.message||'';renderFriendBotPanels();return}const pending=friendPending.get(d.id);if(!pending)return;friendPending.delete(d.id);clearTimeout(pending.timer);d.ok?pending.resolve(d):pending.reject(Object.assign(new Error(d.error||'Friend bot error'),{botLogs:d.logs,runtimeMs:d.runtimeMs}))};friendWorker.onerror=e=>{friendRuntimeStatus='error';friendRuntimeMessage=e.message||'Worker error';renderFriendBotPanels()};return friendWorker}
+function friendRequest(command,payload={},timeoutMs=120000){ensureFriendWorker();const id=++friendReqSeq;return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{friendPending.delete(id);resetFriendWorker();reject(new Error(`Friend bot timed out during ${command}`))},timeoutMs);friendPending.set(id,{resolve,reject,timer});friendWorker.postMessage({id,command,payload})})}
+function friendSourceSignature(){if(!friendBotRecord)return'none';return`${friendBotRecord.filename}:${friendBotRecord.source.length}:${friendBotRecord.savedAt}`}
+function friendGameSignature(){if(!state)return'none';return`${state.gameId}|${friendSourceSignature()}|${state.teamControllers.join(',')}`}
+function friendSyncPayload(){return{events:state.events||[],counts:state.players.map(p=>p.count),claimed:state.claimed||{}}}
+function friendStartConfig(){const seats=friendControlledSeats(),initial=state.initialHands||state.hands||[];const privateHands={};for(const i of seats)privateHands[i]=[...(initial[i]||[])];return{controlledSeats:seats,initialHands:privateHands,counts:state.players.map(p=>p.count),claimed:state.claimed||{},events:state.events||[],strategy:1}}
+async function ensureFriendMatch(){if(!friendBotAvailable())throw new Error('Upload a compatible player.py first');if(state?.mode==='threes'&&!state.initialHands&&(state.events?.length||0)>0)throw new Error('This saved Arena predates uploaded-bot replay support. Start a new 3v3 Arena match to use player.py.');const sig=friendGameSignature();if(friendMatchSignature!==sig){friendRuntimeStatus='starting';friendRuntimeMessage='Starting uploaded bot…';renderFriendBotPanels();await friendRequest('start',{source:friendBotRecord.source,config:friendStartConfig()});friendMatchSignature=sig}else await friendRequest('sync',{source:friendBotRecord.source,state:friendSyncPayload()});friendRuntimeStatus='ready';friendRuntimeMessage='Bot synchronized';renderFriendBotPanels()}
+async function validateFriendUpload(file){if(!file)return;if(file.name!=='player.py'){toast('The uploaded bot must be named player.py');return}const source=await file.text();if(!source.trim()){toast('player.py is empty');return}resetFriendWorker();friendRuntimeStatus='validating';friendRuntimeMessage='Loading Python and validating Player…';renderFriendBotPanels();try{const res=await friendRequest('validate',{source},120000),v=res.result;if(!v.ok){friendBotRecord=null;friendRuntimeStatus='error';friendRuntimeMessage=[v.missingMethods?.length?`Missing methods: ${v.missingMethods.join(', ')}`:'',v.signatureErrors?.length?`Signature errors: ${v.signatureErrors.join(' | ')}`:''].filter(Boolean).join(' · ');renderFriendBotPanels();toast('player.py does not match the Player contract');return}friendBotRecord={filename:file.name,source,validation:v,savedAt:Date.now()};localStorage.setItem(FRIEND_BOT_STORE,JSON.stringify(friendBotRecord));friendRuntimeStatus='ready';friendRuntimeMessage=`Compatible ${v.className}${v.constructor}`;friendMatchSignature=null;renderFriendBotPanels();renderDeal();if(state)renderSettings();toast('Friend Bot loaded and validated')}catch(err){friendBotRecord=null;friendRuntimeStatus='error';friendRuntimeMessage=err.message||String(err);renderFriendBotPanels();toast('Could not load player.py')}}
+function removeFriendBot(){resetFriendWorker();friendBotRecord=null;try{localStorage.removeItem(FRIEND_BOT_STORE)}catch(e){};renderFriendBotPanels();renderDeal();if(state)renderSettings();toast('Friend Bot removed')}
+function renderFriendBotPanels(){const available=friendBotAvailable(),loading=['runtime','package','validating','starting'].includes(friendRuntimeStatus);$$('[data-friend-panel]').forEach(panel=>{const pill=panel.querySelector('[data-friend-pill]'),status=panel.querySelector('[data-friend-status]');if(pill){pill.textContent=available?'READY':loading?'LOADING':'NOT LOADED';pill.className=`pill ${available?'good':loading?'warn':'bad'}`}if(status){status.className=`friendBotStatus ${available?'good':loading?'loading':friendRuntimeStatus==='error'?'bad':''}`;if(available){const v=friendBotRecord.validation;status.innerHTML=`<b>${esc(friendBotRecord.filename)}</b> · ${esc(v.className)}${esc(v.constructor)}<br>${friendRuntimeMessage?esc(friendRuntimeMessage):`${v.requiredMethods.length} required methods found.`}`}else status.textContent=friendRuntimeMessage||'Choose a player.py to validate it.'}});$$('[data-friend-remove]').forEach(b=>b.disabled=!available&&!loading);const start=$('#startArenaBtn');if(start&&setupMode==='threes'&&friendBotSelectedInSetup())start.disabled=!available||!setupHands.every(h=>h.size===8);}
+function bindFriendUploadControls(){document.addEventListener('change',e=>{const input=e.target.closest?.('[data-friend-upload]');if(input?.files?.[0])validateFriendUpload(input.files[0]).finally(()=>{input.value=''})});document.addEventListener('click',e=>{const b=e.target.closest?.('[data-friend-remove]');if(b)removeFriendBot()})}
+bindFriendUploadControls();
+function save(){const c=clone(state);c.history=state.history.slice(-30);try{localStorage.setItem(STORAGE,JSON.stringify(c))}catch(e){}}
+function load(){try{const r=localStorage.getItem(STORAGE);if(!r)return false;const s=JSON.parse(r);if(!s||![6,7].includes(s.version)||!Array.isArray(s.hands)||s.hands.length!==6||!['live','threes'].includes(s.mode))return false;state=s;state.version=7;state.gameId||=`legacy-${Date.now()}`;state.initialHands??=null;state.history||=[];state.revealed||={};state.events||=[];state.log||=[];state.audit||=[];state.auditSeq=Number(state.auditSeq)||0;state.liveSeat=Number.isInteger(state.liveSeat)?state.liveSeat:0;state.pendingTurnChoice||=null;state.players.forEach((p,i)=>{p.skill=Number(p.skill)||1;p.style=p.style||'adaptive';if(state.mode==='threes')p.count=(state.hands[i]||[]).length;else p.count=Number.isFinite(Number(p.count))?Number(p.count):8});const preset=COMPUTE_PRESETS[state.solverSamples]||COMPUTE_PRESETS[12000];state.searchDepth=state.searchDepth||preset.depth;state.searchTopK=state.searchTopK||preset.topK;state.branchParticles=state.branchParticles||preset.branchParticles;return true}catch(e){return false}}
+function snapshot(){const s=clone(state);s.history=[];s.audit=[];s.auditSeq=0;state.history.push(s);if(state.history.length>30)state.history.shift()}
+function undo(){if(!state.history.length){toast('Nothing to undo');return}autoToken++;friendMatchSignature=null;const audit=state.audit||[],auditSeq=state.auditSeq||0,last=audit[audit.length-1]||null,prev=state.history.pop(),hist=state.history;state=prev;state.history=hist;state.audit=audit;state.auditSeq=auditSeq;recordAudit('undo',{summary:`UNDO · reverted game state${last?` after #${String(last.seq).padStart(3,'0')} ${last.summary}`:''}`,source:'manual',details:{revertedAfterSeq:last?.seq||null,currentTurn:state.current}});beliefCache.clear();decisionCache.clear();save();renderAll();toast('Undone · audit preserved')}
+function addLog(type,text){state.log.unshift({type,text,at:Date.now()});if(state.log.length>160)state.log.length=160}
+function countsNow(){return state.players.map(p=>p.count)}
+function scoreNow(){return [...state.scores]}
+function seatName(i){return Number.isInteger(i)&&state.players[i]?`${state.players[i].seatLabel} ${state.players[i].name}`:'—'}
+function esc(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function recordAudit(type,data={}){state.audit||=[];state.auditSeq=Number(state.auditSeq)||0;const entry={seq:++state.auditSeq,type,at:data.at||Date.now(),summary:data.summary||type,source:data.source||'system',actor:Number.isInteger(data.actor)?data.actor:null,target:Number.isInteger(data.target)?data.target:null,key:data.key||null,setId:data.setId||null,outcome:data.outcome||null,turnBefore:Number.isInteger(data.turnBefore)?data.turnBefore:null,turnAfter:Number.isInteger(data.turnAfter)?data.turnAfter:null,countsBefore:data.countsBefore||null,countsAfter:data.countsAfter||null,scoresBefore:data.scoresBefore||null,scoresAfter:data.scoresAfter||null,details:data.details||null};state.audit.push(entry);if(state.audit.length>1200)state.audit.splice(0,state.audit.length-1200);return entry}
+function publicAuditPayload(){return{format:'LitLens Pro public audit',version:2,exportedAt:new Date().toISOString(),match:{mode:state.mode,teams:[...state.teamNames],controllers:[...state.teamControllers],players:state.players.map((p,i)=>({seat:p.seatLabel,name:p.name,team:teamOf(i),cards:p.count,skill:p.skill,style:playerStyle(i)})),engine:{worlds:state.solverSamples,depth:state.searchDepth,topK:state.searchTopK},score:[...state.scores],currentTurn:state.current,currentTurnLabel:seatName(state.current),resolvedHalfSuits:Object.keys(state.claimed).length,liveSeat:state.mode==='live'?state.liveSeat:null,liveSeatLabel:state.mode==='live'?seatName(state.liveSeat):null},audit:clone(state.audit||[])}}
+function auditText(){const p=publicAuditPayload(),lines=[`LitLens Pro public audit`,`Exported: ${p.exportedAt}`,`${p.match.teams[0]} ${p.match.score[0]} — ${p.match.score[1]} ${p.match.teams[1]}`,`Current turn: ${p.match.currentTurnLabel}`,''];for(const e of p.audit){const ts=new Date(e.at).toISOString();lines.push(`#${String(e.seq).padStart(3,'0')} ${ts} [${String(e.type).toUpperCase()}] ${e.summary}`);if(e.source)lines.push(`  source: ${e.source}`);if(e.turnBefore!=null||e.turnAfter!=null)lines.push(`  turn: ${seatName(e.turnBefore)} -> ${seatName(e.turnAfter)}`);if(e.countsBefore&&e.countsAfter)lines.push(`  counts: ${e.countsBefore.join('/')} -> ${e.countsAfter.join('/')}`);if(e.scoresBefore&&e.scoresAfter)lines.push(`  score: ${e.scoresBefore.join('-')} -> ${e.scoresAfter.join('-')}`);if(e.details)lines.push(`  details: ${JSON.stringify(e.details)}`)}return lines.join('\n')}
+function downloadAudit(kind){const json=kind==='json',body=json?JSON.stringify(publicAuditPayload(),null,2):auditText(),blob=new Blob([body],{type:json?'application/json':'text/plain'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`litlens-audit-${new Date().toISOString().replace(/[:.]/g,'-')}.${json?'json':'txt'}`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(`Audit ${json?'JSON':'TXT'} exported`) }
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1800)}
+function showModal(id){$(id).classList.add('show')}function hideModals(){$$('.modal').forEach(m=>m.classList.remove('show'))}
+function activeCards(){return CARDS.filter(c=>!state.claimed[c.setId])}function actorHand(actor){return state.hands[actor]||[]}function solverPerspective(){return state.mode==='live'?state.liveSeat:state.current}function isLive(){return state.mode==='live'}function teamCardCount(t){return state.players.reduce((a,p,i)=>a+(teamOf(i)===t?p.count:0),0)}
+function normalizeCode(raw){let s=raw.toUpperCase().replace(/♠/g,'S').replace(/♥/g,'H').replace(/♦/g,'D').replace(/♣/g,'C');const m=s.match(/(10|[2-79TJQKA])\s*([SHDC])/);if(!m)return null;const r=m[1]==='T'?'10':m[1],k=r+m[2];return cardByKey[k]?k:null}
+function parseCodes(text){const s=text.toUpperCase().replace(/♠/g,'S').replace(/♥/g,'H').replace(/♦/g,'D').replace(/♣/g,'C');return [...s.matchAll(/(10|[2-79TJQKA])\s*([SHDC])/g)].map(m=>(m[1]==='T'?'10':m[1])+m[2]).filter(k=>cardByKey[k])}
+function seatShort(i){return state?.players?.[i]?.seatLabel||defaultPlayers(state?.players?.length||MODE_CONFIG[setupMode].players)[i]?.seatLabel||'—'}
+
+// ---------- Setup ----------
+function renderSetup(){
+  const cfg=MODE_CONFIG[setupMode]||MODE_CONFIG.live,names=defaultPlayers(6),live=setupMode==='live';
+  $('#matchMode').value=setupMode;
+  $('#liveSeatWrap').style.display=live?'block':'none';
+  $$('.arenaControllerOnly').forEach(x=>x.style.display=live?'none':'block');
+  $('#modeNote').innerHTML=live
+    ? `<b>Live Assist:</b> enter only your 8 cards. LitLens plays your seat from your private hand plus public table information. You record everyone’s asks and whether they hit or missed; no hidden opponent hands are entered.`
+    : `<b>3v3 Arena:</b> enter the complete 48-card deal once. The referee uses it only to resolve outcomes; each LitLens-controlled seat still makes decisions from its own private hand plus public information.`;
+  if(live){
+    setupLiveSeat=Number($('#liveSeat').value||setupLiveSeat||0);
+    setupSeat=setupLiveSeat;
+    $('#teamAName').value=$('#teamAName').value==='Our Bot'?'My Team':($('#teamAName').value||'My Team');
+    $('#teamBName').value=$('#teamBName').value==='Friend Bot'?'Opponents':($('#teamBName').value||'Opponents');
+  }
+  $('#setupNames').innerHTML=names.map((p,i)=>`<label class="field"><span>${p.seatLabel} · ${teamOf(i)?'Team B':'Team A'}${live&&i===setupLiveSeat?' · YOU':''}</span><input type="text" data-setup-name="${i}" value="${live&&i===setupLiveSeat?'You':p.seatLabel}"></label>`).join('');
+  $('#startTurn').innerHTML=names.map((p,i)=>`<option value="${i}">${p.seatLabel}${live&&i===setupLiveSeat?' · You':''}</option>`).join('');
+  renderDeal();
+  renderFriendBotPanels();
+}
+function cardAssignedSeat(key){for(let i=0;i<setupHands.length;i++)if(setupHands[i].has(key))return i;return -1}
+function renderDeal(){
+  const live=setupMode==='live',p=defaultPlayers(6),need=8;
+  if(live){setupLiveSeat=Number($('#liveSeat').value||setupLiveSeat||0);setupSeat=setupLiveSeat}
+  setupSeat=clamp(setupSeat,0,5);
+  $('#dealEyebrow').textContent=live?'Your private hand':'Private truth hands';
+  $('#dealSeatTitle').textContent=`${p[setupSeat].seatLabel}${live?' · your hand':' hand'}`;
+  $('#dealCounter').textContent=`${setupHands[setupSeat].size} / ${need}`;
+  $('#dealSeatTabs').style.display=live?'none':'flex';
+  $('#setupCounts').style.display=live?'none':'grid';
+  $('#dealSeatTabs').innerHTML=p.map((x,i)=>`<button class="seatTab ${i===setupSeat?'active':''}" data-dealseat="${i}">${x.seatLabel} · ${setupHands[i].size}</button>`).join('');
+  $$('[data-dealseat]').forEach(b=>b.onclick=()=>{setupSeat=Number(b.dataset.dealseat);$('#handPaste').value='';renderDeal()});
+  $('#setupCounts').innerHTML=p.map((x,i)=>`<div class="setupCount ${setupHands[i].size===need?'good':''}"><b>${setupHands[i].size}/${need}</b>${x.seatLabel}</div>`).join('');
+  $('#dealGrid').innerHTML=SETS.map(set=>`<div style="margin:10px 0 5px" class="tiny muted">${set.band} ${set.suit.sym} ${set.suit.name}</div><div class="cardPicker">${set.ranks.map(r=>{const k=r+set.suit.id,a=cardAssignedSeat(k);return `<button class="dealCard ${set.suit.red?'red':''} ${a===setupSeat?'mine':a>=0&&!live?'other':''}" data-dealcard="${k}">${r}${set.suit.sym}${a>=0?`<span class="seatMark">${p[a].seatLabel}</span>`:''}</button>`}).join('')}</div>`).join('');
+  $$('[data-dealcard]').forEach(b=>b.onclick=()=>{const k=b.dataset.dealcard,a=cardAssignedSeat(k);if(a===setupSeat)setupHands[setupSeat].delete(k);else{if(a>=0)setupHands[a].delete(k);if(setupHands[setupSeat].size>=need){toast(`${p[setupSeat].seatLabel} already has ${need} cards`);return}setupHands[setupSeat].add(k)}renderDeal()});
+  const total=setupHands.reduce((a,s)=>a+s.size,0);
+  const good=live?setupHands[setupLiveSeat].size===8:(setupHands.every(s=>s.size===8)&&total===48&&new Set(setupHands.flatMap(s=>[...s])).size===48);
+  $('#dealValidation').textContent=good?(live?'Your 8-card hand is ready. Opponent and teammate hands stay unknown.':'Complete 3v3 truth deal. Ready to start.'):(live?`${setupHands[setupLiveSeat].size}/8 cards entered for your hand.`:`${total}/48 cards assigned. Each of 6 seats needs exactly 8.`);
+  $('#startArenaBtn').disabled=!good||(setupMode==='threes'&&friendBotSelectedInSetup()&&!friendBotAvailable());
+  renderFriendBotPanels();
+}
+
+function applyPaste(){
+  const codes=[...new Set(parseCodes($('#handPaste').value))];
+  if(codes.length!==8){toast(`Found ${codes.length} valid cards; need exactly 8`);return}
+  if(setupMode==='live'){setupSeat=setupLiveSeat;for(let i=0;i<setupHands.length;i++)if(i!==setupLiveSeat)setupHands[i].clear()}
+  for(const k of codes){const a=cardAssignedSeat(k);if(a>=0&&a!==setupSeat){toast(`${cardLabel(k)} is already assigned to ${defaultPlayers(6)[a].seatLabel}`);return}}
+  setupHands[setupSeat].clear();codes.forEach(k=>setupHands[setupSeat].add(k));renderDeal();toast('Hand applied');
+}
+function startArena(){
+  const live=setupMode==='live',need=8;
+  if(live){
+    setupLiveSeat=Number($('#liveSeat').value||0);setupSeat=setupLiveSeat;
+    if(setupHands[setupLiveSeat].size!==8){toast('Enter your complete 8-card hand');return}
+  }else{
+    if(!setupHands.every(s=>s.size===8)||new Set(setupHands.flatMap(s=>[...s])).size!==48){toast('Enter all six complete 8-card hands');return}
+    if(($('#teamAController').value==='friend'||$('#teamBController').value==='friend')&&!friendBotAvailable()){toast('Upload a compatible player.py before using Friend Bot');return}
+  }
+  state=freshState(6,setupMode);state.liveSeat=live?setupLiveSeat:0;
+  state.teamNames=[$('#teamAName').value.trim()||(live?'My Team':'Team A'),$('#teamBName').value.trim()||(live?'Opponents':'Team B')];
+  state.teamControllers=live?['external','external']:[$('#teamAController').value,$('#teamBController').value];
+  state.current=Number($('#startTurn').value)||0;
+  state.players.forEach((p,i)=>{const inp=$(`[data-setup-name="${i}"]`);p.name=inp?.value.trim()||(live&&i===state.liveSeat?'You':p.seatLabel);p.count=8});
+  state.hands=live?Array.from({length:6},(_,i)=>i===state.liveSeat?[...setupHands[i]]:[]):setupHands.map(s=>[...s]);
+  state.initialHands=live?null:setupHands.map(s=>[...s]);
+  friendMatchSignature=null;
+  state.started=true;
+  const label=live?'Live Assist 3v3':'3v3 Arena';
+  addLog('start',`${label} started · ${teamName(0)} vs ${teamName(1)} · ${state.players[state.current].name} has the first turn`);
+  recordAudit('start',{summary:`MATCH START · ${label} · ${teamName(0)} vs ${teamName(1)} · first turn ${seatName(state.current)}`,source:'setup',turnBefore:null,turnAfter:state.current,countsAfter:countsNow(),scoresAfter:scoreNow(),details:{mode:setupMode,liveSeat:live?seatName(state.liveSeat):null,controllers:[...state.teamControllers],players:state.players.map((p,i)=>({seat:p.seatLabel,name:p.name,team:teamOf(i)})),solverSamples:state.solverSamples,searchDepth:state.searchDepth}});
+  beliefCache.clear();decisionCache.clear();save();hideModals();renderAll();
+  if(!live&&state.teamControllers.includes('friend'))ensureFriendMatch().catch(err=>{friendRuntimeStatus='error';friendRuntimeMessage=err.message;renderFriendBotPanels();toast('Friend Bot failed to start')});
+}
+
+
+// ---------- Public constraints + particles ----------
+function publicConstraints(actor){const n=state.players.length,out={};for(const c of activeCards())out[c.key]={owner:null,excluded:new Set()};for(const e of state.events){if(e.type!=='ask'||state.claimed[cardByKey[e.key]?.setId]||!out[e.key])continue;const q=out[e.key];if(e.outcome==='yes'){q.owner=e.asker;q.excluded=new Set(Array.from({length:n},(_,i)=>i).filter(i=>i!==e.asker))}else if(q.owner==null){q.excluded.add(e.asker);q.excluded.add(e.target)}}const hand=new Set(actorHand(actor));for(const c of activeCards()){const q=out[c.key];if(hand.has(c.key)){q.owner=actor;q.excluded=new Set(Array.from({length:n},(_,i)=>i).filter(i=>i!==actor))}else if(q.owner==null)q.excluded.add(actor)}return out}
+function stateKey(actor){return[actor,state.solverSamples,state.searchDepth,state.searchTopK,state.current,state.events.length,state.players.map(p=>`${p.count}:${p.skill}:${p.style||'adaptive'}`).join(','),actorHand(actor).slice().sort().join(','),Object.keys(state.claimed).sort().join(','),state.events.map(e=>e.type==='ask'?`${e.asker}-${e.target}-${e.key}-${e.outcome}`:`c-${e.setId}-${e.winner}`).join('|')].join('~')}
+function hashString(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}function mulberry32(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function weightedPick(items,weights,rng){let z=weights.reduce((a,b)=>a+b,0);if(z<=0)return items[Math.floor(rng()*items.length)];let x=rng()*z;for(let i=0;i<items.length;i++){x-=weights[i];if(x<=0)return items[i]}return items[items.length-1]}
+
+function playerStyle(i){return state.players[i]?.style||'adaptive'}
+function adaptiveWeights(root){const base={...STYLE_PROFILES.adaptive},resolved=Object.keys(state.claimed).length,phase=resolved/8,diff=state.scores[teamOf(root)]-state.scores[1-teamOf(root)];if(phase<.3){base.info*=1.18;base.conceal*=1.16;base.sweep*=1.15}if(phase>.55){base.hit*=1.08;base.lock*=1.16;base.void*=1.18;base.cont*=1.1;base.conceal*=.78}if(diff<0){base.hit*=1.08;base.pressure=1.1;base.handoff*=.9;base.conceal*=.82}if(diff>1){base.handoff*=1.18;base.conceal*=1.12}return base}
+function styleWeights(root){const s=playerStyle(root);return s==='adaptive'?adaptiveWeights(root):{...STYLE_PROFILES[s]||STYLE_PROFILES.balanced}}
+function styleBehaviorLikelihood(style,targetSetCount,askerSetCount,outcome,skill){let f=1;const tc=Math.min(5,targetSetCount),ac=Math.min(5,askerSetCount);if(style==='hunter')f*=1+.045*skill*tc;else if(style==='pressure')f*=1+.07*skill*tc+.025*skill*ac;else if(style==='detective')f*=1+.018*skill*Math.abs(2-tc);else if(style==='lockout')f*=1+.025*skill*(outcome==='no'?Math.max(0,2-tc):tc);else if(style==='stealth')f*=1+.018*skill*(ac===1?1:0);else f*=1+.025*skill*tc;return clamp(f,.65,1.75)}
+function teamSkill(t){const a=state.players.filter((_,i)=>teamOf(i)===t);return a.length?a.reduce((s,p)=>s+(Number(p.skill)||1),0)/a.length:1}
+function recentSetPressure(player,setId){let score=0,age=0;for(let i=state.events.length-1;i>=0&&age<24;i--,age++){const e=state.events[i];if(e.type!=='ask')continue;const d=Math.pow(.91,age);if(e.asker===player&&cardByKey[e.key]?.setId===setId)score+=d*(e.outcome==='yes'?1.25:1);if(e.target===player&&cardByKey[e.key]?.setId===setId&&e.outcome==='yes')score-=d*.45}return score}
+function historyLikelihood(currentOwner,idx){if(!state.events.length)return{ok:true,weight:1};const w=currentOwner.slice();let likelihood=1;for(let j=state.events.length-1;j>=0;j--){const e=state.events[j];if(e.type!=='ask')continue;const c=cardByKey[e.key],setId=c?.setId;if(!c||state.claimed[setId])continue;const ki=idx[e.key];if(e.outcome==='yes'){if(w[ki]!==e.asker)return{ok:false,weight:0};w[ki]=e.target}else{if(w[ki]===e.target||w[ki]===e.asker)return{ok:false,weight:0}}let askerSet=0,targetSet=0;for(const k of setCards(setId)){if(k!==e.key&&w[idx[k]]===e.asker)askerSet++;if(w[idx[k]]===e.target)targetSet++}if(askerSet<1)return{ok:false,weight:0};const skill=Number(state.players[e.asker]?.skill)||1,style=playerStyle(e.asker);likelihood*=1+Math.max(0,skill-.65)*.045*Math.min(4,askerSet-1);likelihood*=styleBehaviorLikelihood(style,targetSet,askerSet,e.outcome,skill)}return{ok:true,weight:clamp(likelihood,.01,80)}}
+function particleWeight(owner,idx){const h=historyLikelihood(owner,idx);if(!h.ok)return 0;let w=h.weight;const recent=state.events.slice(-14);for(let j=0;j<recent.length;j++){const e=recent[j];if(e.type!=='ask')continue;const setId=cardByKey[e.key]?.setId;if(!setId||state.claimed[setId])continue;const age=recent.length-1-j,d=Math.pow(.92,age);let has=0;for(const k of setCards(setId))if(owner[idx[k]]===e.asker){has=1;break}if(has)w*=1+.03*d*(Number(state.players[e.asker]?.skill)||1)}return Math.max(.02,w)}
+function fastProbabilities(actor){const active=activeCards(),n=state.players.length,cons=publicConstraints(actor),probs={},known=Array(n).fill(0);for(const c of active){const q=cons[c.key];if(q.owner!=null)known[q.owner]++}const rem=state.players.map((p,i)=>Math.max(.01,p.count-known[i]));const unknown=active.filter(c=>cons[c.key].owner==null);for(const c of unknown){const q=cons[c.key];let poss=Array.from({length:n},(_,i)=>i).filter(i=>!q.excluded.has(i)&&state.players[i].count>0);if(!poss.length)poss=Array.from({length:n},(_,i)=>i).filter(i=>state.players[i].count>0);probs[c.key]=Array.from({length:n},(_,i)=>poss.includes(i)?1/poss.length:0)}for(const c of active.filter(c=>cons[c.key].owner!=null)){probs[c.key]=Array(n).fill(0);probs[c.key][cons[c.key].owner]=1}for(let it=0;it<28;it++){const exp=Array(n).fill(0);unknown.forEach(c=>probs[c.key].forEach((v,i)=>exp[i]+=v));const f=rem.map((r,i)=>exp[i]?Math.pow(r/exp[i],.64):1);for(const c of unknown){let z=0;for(let i=0;i<n;i++){probs[c.key][i]*=f[i];z+=probs[c.key][i]}if(z)for(let i=0;i<n;i++)probs[c.key][i]/=z}}for(const c of CARDS.filter(c=>state.claimed[c.setId]))probs[c.key]=Array(n).fill(0);return probs}
+function sampleParticles(actor,count){const active=activeCards(),n=state.players.length,idx=Object.fromEntries(CARDS.map((c,i)=>[c.key,i])),cons=publicConstraints(actor),fixed=Array(CARDS.length).fill(-2),unknown=[],known=Array(n).fill(0);for(const c of active){const q=cons[c.key];if(q.owner!=null){fixed[idx[c.key]]=q.owner;known[q.owner]++}else unknown.push(c)}const caps=state.players.map((p,i)=>Math.max(0,p.count-known[i]));if(caps.reduce((a,b)=>a+b,0)!==unknown.length)return{particles:[],weights:[],idx};const rng=mulberry32(hashString(stateKey(actor))),particles=[],weights=[];const livePairs=new Set(state.events.filter(e=>e.type==='ask'&&!state.claimed[cardByKey[e.key]?.setId]).map(e=>`${e.asker}:${cardByKey[e.key]?.setId}`)).size,maxAttempts=Math.max(count*(9+Math.min(42,livePairs*2)),2500);const affinity={};unknown.forEach(c=>affinity[c.key]=Array.from({length:n},(_,i)=>{const pressure=recentSetPressure(i,c.setId),style=playerStyle(i),sm=style==='pressure'?1.32:style==='hunter'?1.16:style==='stealth'?.9:1;return 1+clamp(pressure*.115*sm,-.38,.95)}));for(let attempt=0;attempt<maxAttempts&&particles.length<count;attempt++){const owner=fixed.slice(),left=caps.slice();const order=unknown.slice().map(c=>({c,poss:Array.from({length:n},(_,i)=>i).filter(i=>!cons[c.key].excluded.has(i)&&state.players[i].count>0),j:rng()})).sort((a,b)=>a.poss.length-b.poss.length||a.j-b.j);let ok=true;for(const q of order){const poss=q.poss.filter(i=>left[i]>0);if(!poss.length){ok=false;break}const ws=poss.map(i=>Math.max(.01,left[i])*affinity[q.c.key][i]);const pick=weightedPick(poss,ws,rng);owner[idx[q.c.key]]=pick;left[pick]--}if(!ok||left.some(x=>x!==0))continue;const pw=particleWeight(owner,idx);if(pw<=0)continue;particles.push(owner);weights.push(pw)}return{particles,weights,idx}}
+function normalizeWeights(ws){const z=ws.reduce((a,b)=>a+b,0)||1;return ws.map(x=>x/z)}function effectiveSampleSize(ws){const n=normalizeWeights(ws);return 1/(n.reduce((a,x)=>a+x*x,0)||1)}
+function getBelief(actor=state.current){const key=stateKey(actor),cached=beliefCache.get(actor);if(cached?.key===key)return cached.value;const desired=Number(state.solverSamples)||12000,s=sampleParticles(actor,desired),n=state.players.length;let value;if(s.particles.length<Math.min(120,desired*.08)){value={probs:fastProbabilities(actor),particles:[],weights:[],idx:s.idx,samples:0,ess:0,fallback:true}}else{const nw=normalizeWeights(s.weights),probs={};CARDS.forEach(c=>probs[c.key]=Array(n).fill(0));s.particles.forEach((w,j)=>{for(const c of activeCards()){const o=w[s.idx[c.key]];if(o>=0)probs[c.key][o]+=nw[j]}});value={probs,particles:s.particles,weights:nw,idx:s.idx,samples:s.particles.length,ess:effectiveSampleSize(s.weights),fallback:false}}beliefCache.set(actor,{key,value});return value}
+function binaryEntropy(p){return p<=0||p>=1?0:-p*Math.log2(p)-(1-p)*Math.log2(1-p)}function teamProb(arr,t){return arr.reduce((a,v,i)=>a+(teamOf(i)===t?v:0),0)}
+function eventStats(player){const es=state.events.filter(e=>e.type==='ask'&&e.asker===player),recent=es.slice(-5),hits=es.filter(e=>e.outcome==='yes').length,rh=recent.filter(e=>e.outcome==='yes').length;return{asks:es.length,hitRate:es.length?hits/es.length:.45,recentRate:recent.length?rh/recent.length:.45}}
+function opponentThreat(root,player,belief){if(teamOf(player)===teamOf(root)||state.players[player].count<=0)return 0;const st=eventStats(player),skill=Number(state.players[player].skill)||1,probs=belief.probs;let reach=0,sets=0;for(const s of SETS){if(state.claimed[s.id])continue;sets++;let own=0,ctrl=0;for(const k of setCards(s.id)){own+=probs[k]?.[player]||0;ctrl+=teamProb(probs[k]||[],teamOf(player))}reach+=(own/2.2)*(ctrl/6)}reach=sets?Math.min(1,reach/sets*2.8):0;const hand=Math.min(1,state.players[player].count/Math.max(6,48/state.players.length+2)),style=playerStyle(player),styleMult=style==='hunter'?1.08:style==='pressure'?1.13:style==='lockout'?1.08:style==='detective'?1.04:style==='stealth'?.98:1;return clamp(skill*styleMult*(.17+.23*st.hitRate+.18*st.recentRate+.24*reach+.18*hand),0,1)}
+function particleConditional(belief,pred,measure){if(!belief.particles.length)return{conditional:0};let z=0,a=0;belief.particles.forEach((w,j)=>{const wt=belief.weights[j];if(pred(w)){z+=wt;if(measure(w))a+=wt}});return{conditional:z?a/z:0}}
+function lockOnHit(root,c,belief){if(!belief.particles.length)return 0;const ki=belief.idx[c.key],keys=setCards(c.setId),t=teamOf(root);return particleConditional(belief,w=>w[ki]===c.target,w=>keys.every(k=>k===c.key||teamOf(w[belief.idx[k]])===t)).conditional}
+function voidOnHit(c,belief){if(!belief.particles.length)return 0;const ki=belief.idx[c.key],keys=setCards(c.setId);return particleConditional(belief,w=>w[ki]===c.target,w=>keys.every(k=>k===c.key||w[belief.idx[k]]!==c.target)).conditional}
+function conditionalMarginals(belief,key,target,hit){if(!belief.particles.length)return null;const n=state.players.length,ki=belief.idx[key],probs={};CARDS.forEach(c=>probs[c.key]=Array(n).fill(0));let z=0;belief.particles.forEach((w,j)=>{if((w[ki]===target)!==hit)return;const wt=belief.weights[j];z+=wt;for(const c of activeCards()){const o=w[belief.idx[c.key]];if(o>=0)probs[c.key][o]+=wt}});if(!z)return null;for(const c of activeCards())for(let i=0;i<n;i++)probs[c.key][i]/=z;return probs}
+function approximateActorBest(turnActor,probs,hypotheticalKey,root){if(!probs)return 0;let best=0,turnTeam=teamOf(turnActor),isRoot=turnActor===root,n=state.players.length;for(const set of SETS){if(state.claimed[set.id])continue;const keys=setCards(set.id);let access;if(isRoot)access=keys.some(k=>actorHand(root).includes(k)||k===hypotheticalKey)?1:0;else{let none=1;for(const k of keys)none*=1-(probs[k]?.[turnActor]||0);access=1-none}if(access<.035)continue;for(const key of keys){if(isRoot&&(actorHand(root).includes(key)||key===hypotheticalKey))continue;const self=probs[key]?.[turnActor]||0;if(self>.98)continue;for(let t=0;t<n;t++){if(teamOf(t)===turnTeam||state.players[t].count<=0)continue;const ph=probs[key]?.[t]||0;if(ph<=.001)continue;best=Math.max(best,access*(1-self)*(.58*ph+.07*binaryEntropy(ph)))}}}return best}
+
+function thinBelief(belief,maxN){if(!belief.particles.length||belief.particles.length<=maxN)return belief;const step=belief.particles.length/maxN,particles=[],weights=[];for(let q=0;q<maxN;q++){const i=Math.min(belief.particles.length-1,Math.floor((q+.5)*step));particles.push(belief.particles[i]);weights.push(belief.weights[i])}const nw=normalizeWeights(weights);return{...belief,particles,weights:nw,samples:particles.length,ess:effectiveSampleSize(nw)}}
+function branchBelief(belief,key,target,actor,hit){if(!belief.particles.length)return null;const ki=belief.idx[key],parts=[],weights=[];for(let j=0;j<belief.particles.length;j++){const w=belief.particles[j];if((w[ki]===target)!==hit)continue;const nw=w.slice();if(hit)nw[ki]=actor;parts.push(nw);weights.push(belief.weights[j])}if(!parts.length)return null;const norm=normalizeWeights(weights),n=state.players.length,probs={};CARDS.forEach(c=>probs[c.key]=Array(n).fill(0));for(let j=0;j<parts.length;j++){const w=parts[j],wt=norm[j];for(const c of activeCards()){const o=w[belief.idx[c.key]];if(o>=0)probs[c.key][o]+=wt}}return{probs,particles:parts,weights:norm,idx:belief.idx,samples:parts.length,ess:effectiveSampleSize(norm),fallback:false}}
+function staticBeliefUtility(root,belief){if(!belief)return 0;const rt=teamOf(root),ot=1-rt;let u=(state.scores[rt]-state.scores[ot])*.22;for(const set of SETS){if(state.claimed[set.id])continue;let c=0;for(const k of setCards(set.id))c+=teamProb(belief.probs[k]||[],rt);u+=(c/6-.5)*.19}const total=Math.max(1,teamCardCount(rt)+teamCardCount(ot));u+=(teamCardCount(rt)-teamCardCount(ot))/total*.08;return clamp(u,-1,1)}
+function abstractSearchActions(turnActor,belief,root,rootHand,limit=5){if(!belief)return[];const probs=belief.probs,t=teamOf(turnActor),n=state.players.length,style=styleWeights(turnActor),out=[];for(const set of SETS){if(state.claimed[set.id])continue;const keys=setCards(set.id);let access;if(turnActor===root)access=keys.some(k=>rootHand.has(k))?1:0;else{let none=1;for(const k of keys)none*=1-(probs[k]?.[turnActor]||0);access=1-none}if(access<.08)continue;for(const key of keys){const self=turnActor===root?(rootHand.has(key)?1:0):(probs[key]?.[turnActor]||0);if(self>.94)continue;for(let target=0;target<n;target++){if(teamOf(target)===t||state.players[target].count<=0)continue;const ph=probs[key]?.[target]||0;if(ph<.01)continue;const inf=binaryEntropy(ph),th=opponentThreat(turnActor,target,belief),q=access*(1-self)*(.52*style.hit*ph+.085*style.info*inf-.14*style.handoff*(1-ph)*th);out.push({key,target,p:ph,q})}}}return out.sort((a,b)=>b.q-a.q).slice(0,limit)}
+function deepSearchValue(root,turnActor,belief,rootHand,depth){if(!belief||depth<=0||belief.particles.length<30)return staticBeliefUtility(root,belief);const actions=abstractSearchActions(turnActor,belief,root,rootHand,depth>=3?4:6);if(!actions.length)return staticBeliefUtility(root,belief);const same=teamOf(turnActor)===teamOf(root);let best=same?-Infinity:Infinity;for(const a of actions){const bh=branchBelief(belief,a.key,a.target,turnActor,true),bm=branchBelief(belief,a.key,a.target,turnActor,false);let hh=new Set(rootHand),hm=new Set(rootHand);if(turnActor===root)hh.add(a.key);if(a.target===root)hh.delete(a.key);const vh=bh?deepSearchValue(root,turnActor,bh,hh,depth-1):staticBeliefUtility(root,belief),vm=bm?deepSearchValue(root,a.target,bm,hm,depth-1):staticBeliefUtility(root,belief);const immediate=(same?1:-1)*(.075*a.p+.018*binaryEntropy(a.p));const v=immediate+a.p*vh+(1-a.p)*vm;if(same)best=Math.max(best,v);else best=Math.min(best,v)}return Number.isFinite(best)?best:staticBeliefUtility(root,belief)}
+function deepLookahead(root,c,belief){if(!belief.particles.length)return 0;const preset=COMPUTE_PRESETS[state.solverSamples]||COMPUTE_PRESETS[12000],base=thinBelief(belief,state.branchParticles||preset.branchParticles),depth=Math.max(1,state.searchDepth||preset.depth),h0=new Set(actorHand(root)),bh=branchBelief(base,c.key,c.target,root,true),bm=branchBelief(base,c.key,c.target,root,false);const hh=new Set(h0);hh.add(c.key);const hitV=bh?deepSearchValue(root,root,bh,hh,depth-1):0,missV=bm?deepSearchValue(root,c.target,bm,h0,depth-1):0;return c.p*hitV+(1-c.p)*missV-staticBeliefUtility(root,base)}
+function lookahead(root,c,belief){return deepLookahead(root,c,belief)}
+function patternFeatures(root,c){const mine=state.events.filter(e=>e.type==='ask'&&e.asker===root).slice(-4),last=mine[mine.length-1];let sweep=0,strip=0,switchLeak=0;if(last){const ls=cardByKey[last.key]?.setId;if(last.outcome==='no'&&last.key===c.key&&last.target!==c.target)sweep=1;if(last.outcome==='no'&&ls===c.setId&&last.key!==c.key)switchLeak=1;if(last.outcome==='yes'&&last.target===c.target&&ls===c.setId)strip=1}return{sweep,strip,switchLeak}}
+function computeLegalRecommendations(root,belief=getBelief(root)){const probs=belief.probs,out=[],hand=actorHand(root),t=teamOf(root),revealed=state.revealed[root]||[],n=state.players.length,w=styleWeights(root);for(const set of SETS){if(state.claimed[set.id]||!hand.some(k=>cardByKey[k]?.setId===set.id))continue;const keys=setCards(set.id),control=keys.reduce((a,k)=>a+teamProb(probs[k],t),0)/6,myCount=hand.filter(k=>cardByKey[k]?.setId===set.id).length;for(const key of keys){if(hand.includes(key))continue;for(let target=0;target<n;target++){if(teamOf(target)===t||state.players[target].count<=0)continue;const ph=probs[key]?.[target]||0;if(ph<=.0005)continue;const info=binaryEntropy(ph),threat=opponentThreat(root,target,belief),fresh=revealed.includes(set.id)?0:1,pattern=patternFeatures(root,{key,target,setId:set.id}),lock=lockOnHit(root,{key,target,setId:set.id},belief),voidChance=voidOnHit({key,target,setId:set.id},belief),knockout=state.players[target].count===1?ph:0,continuation=ph*(.35+.1*myCount+.18*lock),handoff=(1-ph)*threat,conceal=.055*fresh+.055*pattern.switchLeak*(1-fresh*.3),controlTerm=Math.max(0,control-.42);let score=.47*w.hit*ph+.10*w.info*info*Math.min(1,control*.82)+.13*w.lock*lock+.075*w.void*voidChance+.055*w.ko*knockout+.06*w.cont*continuation+.045*w.sweep*pattern.sweep+.04*w.strip*pattern.strip+.035*w.control*controlTerm-.19*w.handoff*handoff-w.conceal*conceal;out.push({key,target,setId:set.id,p:ph,info,threat,lock,voidChance,knockout,continuation,handoff,teamControl:control,freshLeak:fresh,pattern,score,baseScore:score,lookahead:0,style:playerStyle(root)})}}}out.sort((a,b)=>b.score-a.score);const topK=Math.min(out.length,state.searchTopK||12);if(belief.particles.length)for(const r of out.slice(0,topK)){r.lookahead=lookahead(root,r,belief);r.score+=.16*r.lookahead}return out.sort((a,b)=>b.score-a.score)}
+function legalRecommendations(root,belief=getBelief(root)){const key=stateKey(root)+'|recs';const c=decisionCache.get(key);if(c)return c;const v=computeLegalRecommendations(root,belief);decisionCache.set(key,v);if(decisionCache.size>30){const first=decisionCache.keys().next().value;decisionCache.delete(first)}return v}
+function neutralMatchUtility(ours,theirs,remaining){let u=0;const comb=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};for(let k=0;k<=remaining;k++){const pr=comb(remaining,k)/Math.pow(2,remaining),a=ours+k,b=theirs+remaining-k;u+=pr*(a>b?1:a===b?.5:0)}return u}
+function quickMatchUtility(team,belief,s0=state.scores[0],s1=state.scores[1],excludeSet=null){const sets=SETS.filter(s=>!state.claimed[s.id]&&s.id!==excludeSet),actor=solverPerspective(),total=Math.max(1,teamCardCount(0)+teamCardCount(1)),balance=(teamCardCount(0)-teamCardCount(1))/total,ps=sets.map(set=>{const control=setCards(set.id).reduce((a,k)=>a+teamProb(belief.probs[k]||[],0),0)/6,access=actorHand(actor).some(k=>cardByKey[k]?.setId===set.id),initiative=(teamOf(actor)===0?1:-1)*(access?.13:.035),z=(control-.5)*5+initiative+balance*.55+(teamSkill(0)-teamSkill(1))*.16;return clamp(sigmoid(z),.02,.98)});let dist=[1];for(const p of ps){const nx=Array(dist.length+1).fill(0);for(let k=0;k<dist.length;k++){nx[k]+=dist[k]*(1-p);nx[k+1]+=dist[k]*p}dist=nx}let u=0;for(let k=0;k<dist.length;k++){const a=s0+k,b=s1+ps.length-k;u+=dist[k]*(team===0?(a>b?1:a===b?.5:0):(b>a?1:a===b?.5:0))}return u}
+function claimAnalysis(root,set,belief=getBelief(root)){if(state.claimed[set.id])return{teamAll:0,correct:0,ev:-1,dist:[],matchDelta:-1};const keys=setCards(set.id),team=teamOf(root),mates=state.players.map((_,i)=>i).filter(i=>teamOf(i)===team),probs=belief.probs;let teamAll=0,correct=0,bestSig='';if(belief.particles.length){const patterns=new Map();belief.particles.forEach((w,j)=>{const wt=belief.weights[j];if(keys.every(k=>teamOf(w[belief.idx[k]])===team)){teamAll+=wt;const sig=keys.map(k=>w[belief.idx[k]]).join(',');patterns.set(sig,(patterns.get(sig)||0)+wt)}});for(const [sig,v] of patterns)if(v>correct){correct=v;bestSig=sig}}let holders;if(bestSig)holders=bestSig.split(',').map(Number);else{teamAll=1;holders=[];for(const k of keys){teamAll*=teamProb(probs[k],team);let h=mates[0],bp=-1;mates.forEach(i=>{if((probs[k]?.[i]||0)>bp){bp=probs[k][i];h=i}});holders.push(h)}correct=holders.reduce((a,h,j)=>a*(probs[keys[j]]?.[h]||0),1)}const dist=keys.map((k,j)=>({key:k,holder:holders[j],p:probs[k]?.[holders[j]]||0})),ev=correct+teamAll-1,base=quickMatchUtility(team,belief),correctU=quickMatchUtility(team,belief,state.scores[0]+(team===0?1:0),state.scores[1]+(team===1?1:0),set.id),forfeitU=quickMatchUtility(team,belief,state.scores[0],state.scores[1],set.id),oppU=quickMatchUtility(team,belief,state.scores[0]+(team===1?1:0),state.scores[1]+(team===0?1:0),set.id),claimU=correct*correctU+(teamAll-correct)*forfeitU+(1-teamAll)*oppU;return{teamAll,correct,ev,dist,matchDelta:claimU-base}}
+function bestBotClaim(actor,forced=false){const belief=getBelief(actor),arr=SETS.filter(s=>!state.claimed[s.id]).map(s=>({set:s,a:claimAnalysis(actor,s,belief)})).sort((x,y)=>y.a.matchDelta-x.a.matchDelta||y.a.correct-x.a.correct);if(!arr.length)return null;const x=arr[0];if(forced)return x;const style=playerStyle(actor),risk=style==='hunter'||style==='pressure'?.91:style==='lockout'||style==='stealth'?.965:.945,team=teamOf(actor),clinching=state.scores[team]>=4,behind=state.scores[team]<state.scores[1-team];const threshold=clinching?Math.max(.84,risk-.08):behind?Math.max(.88,risk-.035):risk;if(x.a.correct>=threshold&&(x.a.ev>.06||x.a.matchDelta>.006))return x;return null}
+
+// ---------- Authoritative truth state machine ----------
+function validateAsk(actor,target,key){if(actor!==state.current)return'Not this seat’s turn';if(!cardByKey[key]||state.claimed[cardByKey[key].setId])return'Card is not live';if(teamOf(actor)===teamOf(target))return'Must ask the opposing team';if(state.players[target].count<=0)return'Cannot ask an empty-handed player';if(state.mode==='live'&&actor!==state.liveSeat)return null;const hand=actorHand(actor),setId=cardByKey[key].setId;if(hand.includes(key))return'Cannot ask for a card you already hold';if(!hand.some(k=>k!==key&&cardByKey[k]?.setId===setId))return'Illegal ask: asker needs another card in that half-suit';return null}
+function moveCard(key,from,to){state.hands[from]=state.hands[from].filter(k=>k!==key);if(!state.hands[to].includes(key))state.hands[to].push(key);state.players[from].count=state.hands[from].length;state.players[to].count=state.hands[to].length}
+function resolveAsk(actor,target,key,source='manual'){const err=validateAsk(actor,target,key);if(err){toast(err);return false}const turnBefore=state.current,countsBefore=countsNow(),scoresBefore=scoreNow();snapshot();const hit=state.hands[target].includes(key),setId=cardByKey[key].setId;state.revealed[actor]=[...new Set([...(state.revealed[actor]||[]),setId])];state.events.push({type:'ask',asker:actor,target,key,outcome:hit?'yes':'no',source,at:Date.now()});if(hit){moveCard(key,target,actor);state.current=actor;addLog('yes',`${state.players[actor].name} asked ${state.players[target].name} for ${cardLabel(key)} · HIT · ${state.players[actor].name} keeps the turn`)}else{state.current=target;addLog('no',`${state.players[actor].name} asked ${state.players[target].name} for ${cardLabel(key)} · MISS · turn passes to ${state.players[target].name}`)}beliefCache.clear();decisionCache.clear();normalizeEndgameTurn();recordAudit('ask',{summary:`ASK · ${seatName(actor)} → ${seatName(target)} · ${cardLabel(key)} · ${hit?'HIT':'MISS'}`,source,actor,target,key,setId,outcome:hit?'hit':'miss',turnBefore,turnAfter:state.current,countsBefore,countsAfter:countsNow(),scoresBefore,scoresAfter:scoreNow(),details:{halfSuit:setName(setId),turnRule:hit?'successful ask: asker keeps turn':'failed ask: asked player receives turn',cardTransfer:hit?`${seatName(target)} → ${seatName(actor)}`:'none',pendingTurnChoice:state.pendingTurnChoice?{reason:state.pendingTurnChoice.reason,candidates:state.pendingTurnChoice.candidates.map(seatName)}:null}});save();renderAll();ui.askCard=null;toast(hit?'Hit — asker keeps turn':`Miss — ${state.players[target].name}'s turn`);return true}
+
+function resolveLiveAsk(actor,target,key,outcome,source='live-table'){
+  const err=validateAsk(actor,target,key);if(err){toast(err);return false}
+  const hit=outcome==='yes'||outcome==='hit',turnBefore=state.current,countsBefore=countsNow(),scoresBefore=scoreNow(),setId=cardByKey[key].setId;
+  snapshot();state.revealed[actor]=[...new Set([...(state.revealed[actor]||[]),setId])];
+  state.events.push({type:'ask',asker:actor,target,key,outcome:hit?'yes':'no',source,at:Date.now()});
+  if(hit){
+    state.players[actor].count++;state.players[target].count=Math.max(0,state.players[target].count-1);
+    if(actor===state.liveSeat&&!state.hands[state.liveSeat].includes(key))state.hands[state.liveSeat].push(key);
+    if(target===state.liveSeat)state.hands[state.liveSeat]=state.hands[state.liveSeat].filter(k=>k!==key);
+    state.current=actor;addLog('yes',`${state.players[actor].name} asked ${state.players[target].name} for ${cardLabel(key)} · HIT · asker keeps turn`);
+  }else{
+    state.current=target;addLog('no',`${state.players[actor].name} asked ${state.players[target].name} for ${cardLabel(key)} · MISS · turn passes to ${state.players[target].name}`);
+  }
+  beliefCache.clear();decisionCache.clear();normalizeEndgameTurn();
+  recordAudit('ask',{summary:`ASK · ${seatName(actor)} → ${seatName(target)} · ${cardLabel(key)} · ${hit?'HIT':'MISS'}`,source,actor,target,key,setId,outcome:hit?'hit':'miss',turnBefore,turnAfter:state.current,countsBefore,countsAfter:countsNow(),scoresBefore,scoresAfter:scoreNow(),details:{halfSuit:setName(setId),turnRule:hit?'successful ask: asker keeps turn':'failed ask: asked player receives turn',cardTransfer:hit?`${seatName(target)} → ${seatName(actor)}`:'none',liveRecorded:true,pendingTurnChoice:state.pendingTurnChoice?{reason:state.pendingTurnChoice.reason,candidates:state.pendingTurnChoice.candidates.map(seatName)}:null}});
+  save();renderAll();ui.askCard=null;toast(hit?'Recorded HIT — asker keeps turn':`Recorded MISS — ${state.players[target].name}'s turn`);return true;
+}
+function resolveLiveClaim(actor,setId,actualDist,winnerRaw,source='live-table'){
+  if(actor!==state.current){toast('Declaration must be recorded on the current turn');return false}
+  if(state.claimed[setId]){toast('Half-suit already resolved');return false}
+  const keys=setCards(setId);if(actualDist.length!==6||actualDist.some(d=>!Number.isInteger(d.holder)||d.holder<0||d.holder>=state.players.length)){toast('Enter the revealed holder for all six cards');return false}
+  const winner=winnerRaw==='x'?'x':Number(winnerRaw),turnBefore=state.current,countsBefore=countsNow(),scoresBefore=scoreNow();snapshot();
+  if(winner===0||winner===1)state.scores[winner]++;
+  for(const d of actualDist){state.players[d.holder].count=Math.max(0,state.players[d.holder].count-1);if(d.holder===state.liveSeat)state.hands[state.liveSeat]=state.hands[state.liveSeat].filter(k=>k!==d.key)}
+  state.claimed[setId]={winner,result:winner==='x'?'forfeited':'recorded',claimer:actor,at:Date.now()};
+  state.events.push({type:'claim',setId,winner,result:winner==='x'?'forfeited':'recorded',claimer:actor,source,at:Date.now()});
+  addLog('claim',`${state.players[actor].name} resolved ${setName(setId)} · ${winner==='x'?'no score':teamName(winner)+' scores'}`);
+  if(state.players[actor].count===0&&teamCardCount(teamOf(actor))>0)state.pendingTurnChoice={chooser:actor,candidates:state.players.map((p,i)=>i).filter(i=>teamOf(i)===teamOf(actor)&&i!==actor&&p.count>0),reason:'claim-empty'};
+  beliefCache.clear();decisionCache.clear();normalizeEndgameTurn();
+  recordAudit('claim',{summary:`DECLARE · ${seatName(actor)} · ${setName(setId)} · ${winner==='x'?'FORFEIT':teamName(winner)+' WINS'}`,source,actor,setId,outcome:winner==='x'?'forfeit':'recorded',turnBefore,turnAfter:state.current,countsBefore,countsAfter:countsNow(),scoresBefore,scoresAfter:scoreNow(),details:{actualAfterReveal:actualDist.map(d=>`${cardLabel(d.key)}→${seatName(d.holder)}`),winner:winner==='x'?'none':teamName(winner),liveRecorded:true,pendingTurnChoice:state.pendingTurnChoice?{reason:state.pendingTurnChoice.reason,candidates:state.pendingTurnChoice.candidates.map(seatName)}:null}});
+  save();hideModals();renderAll();toast('Declaration recorded');return true;
+}
+function choosePendingRecipientForBot(){const q=state.pendingTurnChoice;if(!q)return null;const chooser=q.chooser,belief=getBelief(chooser);if(q.reason==='claim-empty'){let best=q.candidates[0],bv=-1;for(const i of q.candidates){const v=approximateActorBest(i,belief.probs,null,chooser);if(v>bv){bv=v;best=i}}return best}let best=q.candidates[0],bv=Infinity;for(const i of q.candidates){const st=eventStats(i),skill=Number(state.players[i].skill)||1,v=skill*(.65+.18*st.hitRate+.04*st.asks);if(v<bv){bv=v;best=i}}return best}
+function chooseTurnRecipient(i){const q=state.pendingTurnChoice;if(!q||!q.candidates.includes(i)){toast('Invalid turn recipient');return false}const turnBefore=state.current,countsBefore=countsNow(),scoresBefore=scoreNow();snapshot();const chooser=q.chooser,reason=q.reason,candidates=[...q.candidates];state.current=i;state.pendingTurnChoice=null;addLog('turn',reason==='claim-empty'?`${state.players[chooser].name} emptied their hand on a claim and passed the turn to teammate ${state.players[i].name}`:`${state.players[chooser].name} chose ${state.players[i].name} to make the remaining declarations`);recordAudit('turn',{summary:`TURN CHOICE · ${seatName(chooser)} → ${seatName(i)} · ${reason}`,source:controllerFor(chooser)==='litlens'?'bot':'external',actor:chooser,target:i,turnBefore,turnAfter:i,countsBefore,countsAfter:countsNow(),scoresBefore,scoresAfter:scoreNow(),details:{reason,candidates:candidates.map(seatName)}});beliefCache.clear();decisionCache.clear();save();renderAll();return true}
+function resolveClaimTruth(actor,setId,dist,source='manual'){if(actor!==state.current){toast('Declarations are tied to the current turn in this arena');return false}if(state.pendingTurnChoice){toast('Choose who receives the turn first');return false}if(state.claimed[setId]){toast('Half-suit already resolved');return false}const set=setById[setId],keys=setCards(setId),actual=keys.map(k=>state.hands.findIndex(h=>h.includes(k))),team=teamOf(actor);if(actual.some(i=>i<0)){toast('Truth deal is inconsistent');return false}const exact=actual.every((h,j)=>h===dist[j].holder),teamAll=actual.every(h=>teamOf(h)===team),turnBefore=state.current,countsBefore=countsNow(),scoresBefore=scoreNow();snapshot();let winner='x',result='forfeited';if(exact){winner=team;result='correct';state.scores[team]++}else if(!teamAll){winner=1-team;result='opponent';state.scores[1-team]++}for(const k of keys)for(let i=0;i<state.players.length;i++)if(state.hands[i].includes(k))state.hands[i]=state.hands[i].filter(x=>x!==k);state.players.forEach((p,i)=>p.count=state.hands[i].length);state.claimed[setId]={winner,result,claimer:actor,at:Date.now()};state.events.push({type:'claim',setId,winner,result,claimer:actor,source,declared:dist.map(d=>({key:d.key,holder:d.holder})),actual:keys.map((k,j)=>({key:k,holder:actual[j]})),at:Date.now()});addLog('claim',`${state.players[actor].name} declared ${setName(setId)} · ${exact?`${teamName(team)} wins`:teamAll?'distribution wrong — set forfeited':`${teamName(1-team)} wins`}`);if(state.players[actor].count===0&&teamCardCount(team)>0){state.pendingTurnChoice={chooser:actor,candidates:state.players.map((p,i)=>i).filter(i=>teamOf(i)===team&&i!==actor&&state.players[i].count>0),reason:'claim-empty'}}beliefCache.clear();decisionCache.clear();normalizeEndgameTurn();recordAudit('claim',{summary:`DECLARE · ${seatName(actor)} · ${setName(setId)} · ${exact?'CORRECT':teamAll?'WRONG DISTRIBUTION / FORFEIT':`${teamName(1-team)} WINS`}`,source,actor,setId,outcome:result,turnBefore,turnAfter:state.current,countsBefore,countsAfter:countsNow(),scoresBefore,scoresAfter:scoreNow(),details:{declared:dist.map(d=>`${cardLabel(d.key)}→${seatName(d.holder)}`),actualAfterReveal:keys.map((k,j)=>`${cardLabel(k)}→${seatName(actual[j])}`),winner:winner==='x'?'none':teamName(Number(winner)),pendingTurnChoice:state.pendingTurnChoice?{reason:state.pendingTurnChoice.reason,candidates:state.pendingTurnChoice.candidates.map(seatName)}:null}});save();hideModals();renderAll();toast(exact?'Declaration correct':teamAll?'Wrong distribution — forfeited':'Opponent owned a card');return true}
+function normalizeEndgameTurn(){const a=teamCardCount(0),b=teamCardCount(1);if(Object.keys(state.claimed).length>=8)return;if(state.pendingTurnChoice)return;if(a===0||b===0){const liveTeam=a>0?0:1;if(teamOf(state.current)!==liveTeam){const candidates=state.players.map((p,i)=>i).filter(i=>teamOf(i)===liveTeam&&state.players[i].count>0);if(candidates.length)state.pendingTurnChoice={chooser:state.current,candidates,reason:'final-claims'}}}}
+function inEndgame(){return teamCardCount(0)===0||teamCardCount(1)===0}
+function botStep(){const actor=state.current;if(controllerFor(actor)!=='litlens'){toast('Current seat is external/manual');return false}if(Object.keys(state.claimed).length>=8){toast('Match is complete');return false}if(state.pendingTurnChoice){const pick=choosePendingRecipientForBot();if(pick!=null)recordAudit('solver',{summary:`SOLVER · ${seatName(actor)} chooses turn recipient ${seatName(pick)}`,source:'bot',actor,target:pick,turnBefore:state.current,turnAfter:state.current,details:{mode:'turn-recipient',reason:state.pendingTurnChoice.reason,candidates:state.pendingTurnChoice.candidates.map(seatName)}});return pick==null?false:chooseTurnRecipient(pick)}const forced=inEndgame(),claim=bestBotClaim(actor,forced);if(claim){recordAudit('solver',{summary:`SOLVER · ${seatName(actor)} chooses declaration ${setName(claim.set.id)}`,source:'bot',actor,setId:claim.set.id,turnBefore:state.current,turnAfter:state.current,details:{mode:'claim',forced,style:playerStyle(actor),exactProbability:claim.a.correct,teamAllProbability:claim.a.teamAll,claimEV:claim.a.ev,matchDelta:claim.a.matchDelta,distribution:claim.a.dist.map(d=>`${cardLabel(d.key)}→${seatName(d.holder)}`)}});return resolveClaimTruth(actor,claim.set.id,claim.a.dist,'bot')}const belief=getBelief(actor),recs=legalRecommendations(actor,belief);if(!recs.length){recordAudit('solver',{summary:`SOLVER · ${seatName(actor)} found no legal ask`,source:'bot',actor,details:{samples:belief.samples||0,ess:belief.ess||0,fallback:!!belief.fallback}});toast('Bot has no legal ask');return false}const r=recs[0],alts=recs.slice(0,5).map((x,i)=>({rank:i+1,target:seatName(x.target),card:cardLabel(x.key),halfSuit:setName(x.setId),hitProbability:x.p,score:x.score,baseScore:x.baseScore,handoffRisk:x.handoff,lockOnHit:x.lock,voidOnHit:x.voidChance,lookahead:x.lookahead}));recordAudit('solver',{summary:`SOLVER · ${seatName(actor)} chooses ${cardLabel(r.key)} from ${seatName(r.target)} · ${pct(r.p)} hit`,source:'bot',actor,target:r.target,key:r.key,setId:r.setId,turnBefore:state.current,turnAfter:state.current,details:{mode:'ask',style:playerStyle(actor),searchDepth:state.searchDepth,samples:belief.samples||0,ess:belief.ess||0,fallback:!!belief.fallback,chosen:{hitProbability:r.p,score:r.score,baseScore:r.baseScore,information:r.info,handoffRisk:r.handoff,lockOnHit:r.lock,voidOnHit:r.voidChance,teamControl:r.teamControl,lookahead:r.lookahead,rankSweep:r.pattern?.sweep||0,stripMine:r.pattern?.strip||0},topAlternatives:alts}});return resolveAsk(actor,r.target,r.key,'bot')}
+
+async function friendBotStep(){
+  const actor=state.current;if(controllerFor(actor)!=='friend'){toast('Current seat is not the uploaded Friend Bot');return false}if(Object.keys(state.claimed).length>=8){toast('Match is complete');return false}if(friendBusy)return false;friendBusy=true;renderBot();
+  try{
+    await ensureFriendMatch();
+    if(state.pendingTurnChoice){const res=await friendRequest('choose-next',{source:friendBotRecord.source,seat:actor,candidates:state.pendingTurnChoice.candidates});const pick=res.result.pick;recordAudit('solver',{summary:`FRIEND BOT · ${seatName(actor)} chooses turn recipient ${seatName(pick)}`,source:'friend-bot',actor,target:pick,turnBefore:state.current,turnAfter:state.current,details:{botFile:friendBotRecord.filename,raw:res.result.raw,valid:res.result.valid,runtimeMs:res.runtimeMs,stdout:res.logs?.stdout||[],stderr:res.logs?.stderr||[]}});return pick==null?false:chooseTurnRecipient(pick)}
+    const res=await friendRequest('choose',{source:friendBotRecord.source,seat:actor},180000),move=res.result;
+    if(move.type==='ask'){
+      const err=validateAsk(actor,Number(move.target),move.card);if(err){recordAudit('solver',{summary:`FRIEND BOT ILLEGAL MOVE · ${seatName(actor)} · ${err}`,source:'friend-bot',actor,details:{move,runtimeMs:res.runtimeMs,stdout:res.logs?.stdout||[],stderr:res.logs?.stderr||[]}});toast(`Friend Bot illegal move: ${err}`);return false}
+      recordAudit('solver',{summary:`FRIEND BOT · ${seatName(actor)} chooses ${cardLabel(move.card)} from ${seatName(Number(move.target))}${move.probability>=0?` · ${pct(move.probability)} reported`:''}`,source:'friend-bot',actor,target:Number(move.target),key:move.card,setId:cardByKey[move.card]?.setId,turnBefore:state.current,turnAfter:state.current,details:{botFile:friendBotRecord.filename,rawMove:move.raw,reportedProbability:move.probability,runtimeMs:res.runtimeMs,stdout:res.logs?.stdout||[],stderr:res.logs?.stderr||[]}});return resolveAsk(actor,Number(move.target),move.card,'friend-bot')
+    }
+    if(move.type==='claim'){
+      const setId=move.set,keys=setCards(setId),byKey=new Map((move.dist||[]).map(d=>[d.key,Number(d.holder)]));const dist=keys.map(key=>({key,holder:byKey.get(key)}));if(dist.some(d=>!Number.isInteger(d.holder))){recordAudit('solver',{summary:`FRIEND BOT MALFORMED DECLARATION · ${seatName(actor)} · ${setName(setId)}`,source:'friend-bot',actor,setId,details:{move,runtimeMs:res.runtimeMs}});toast('Friend Bot returned an incomplete declaration');return false}recordAudit('solver',{summary:`FRIEND BOT · ${seatName(actor)} declares ${setName(setId)}`,source:'friend-bot',actor,setId,turnBefore:state.current,turnAfter:state.current,details:{botFile:friendBotRecord.filename,rawMove:move.raw,distribution:dist.map(d=>`${cardLabel(d.key)}→${seatName(d.holder)}`),runtimeMs:res.runtimeMs,stdout:res.logs?.stdout||[],stderr:res.logs?.stderr||[]}});return resolveClaimTruth(actor,setId,dist,'friend-bot')
+    }
+    toast('Friend Bot returned an unknown move');return false
+  }catch(err){friendRuntimeStatus='error';friendRuntimeMessage=err.message||String(err);recordAudit('system',{summary:`FRIEND BOT ERROR · ${seatName(actor)} · ${friendRuntimeMessage}`,source:'friend-bot',actor,details:{error:friendRuntimeMessage,stdout:err.botLogs?.stdout||[],stderr:err.botLogs?.stderr||[],runtimeMs:err.runtimeMs}});renderFriendBotPanels();toast('Friend Bot error — check Log');return false}finally{friendBusy=false;renderBot()}
+}
+async function controllerStep(){const ctrl=controllerFor(state.current);if(ctrl==='litlens')return botStep();if(ctrl==='friend')return await friendBotStep();toast('Current seat is manual/external');return false}
+async function runUntilHandoff(){const startTeam=teamOf(state.current),token=++autoToken;let left=30;while(token===autoToken&&left-->0&&teamOf(state.current)===startTeam&&controllerFor(state.current)!=='external'){const ok=await controllerStep();if(!ok||teamOf(state.current)!==startTeam)break;await new Promise(r=>setTimeout(r,45))}}
+async function runBotActions(n=10){const token=++autoToken;let left=n;while(token===autoToken&&left-->0&&controllerFor(state.current)!=='external'){const ok=await controllerStep();if(!ok)break;await new Promise(r=>setTimeout(r,45))}}
+
+
+// ---------- Live match estimate + visual state ----------
+function sigmoid(x){return 1/(1+Math.exp(-x))}
+function matchWinEstimate(){
+  const resolved=Object.keys(state.claimed).length,perspective=solverPerspective(),turnActor=state.current;
+  if(resolved>=8){const a=state.scores[0],b=state.scores[1];return{a:a>b?1:0,b:b>a?1:0,tie:a===b?1:0,expectedA:a,expectedB:b,sets:[],perspective}}
+  const belief=getBelief(perspective),unclaimed=SETS.filter(s=>!state.claimed[s.id]);
+  if(!belief.particles.length){
+    const ps=unclaimed.map(set=>clamp(setCards(set.id).reduce((a,k)=>a+teamProb(belief.probs[k]||[],0),0)/6,.03,.97));let dist=[1];
+    for(const p of ps){const nx=Array(dist.length+1).fill(0);for(let k=0;k<dist.length;k++){nx[k]+=dist[k]*(1-p);nx[k+1]+=dist[k]*p}dist=nx}
+    let wa=0,wb=0,tie=0;for(let k=0;k<dist.length;k++){const a=state.scores[0]+k,b=state.scores[1]+ps.length-k;if(a>b)wa+=dist[k];else if(b>a)wb+=dist[k];else tie+=dist[k]}
+    return{a:wa,b:wb,tie,expectedA:state.scores[0]+ps.reduce((a,p)=>a+p,0),expectedB:state.scores[1]+ps.reduce((a,p)=>a+1-p,0),sets:ps,perspective,samples:0,ess:0}
+  }
+  const b=thinBelief(belief,Math.min(2600,belief.particles.length)),n=state.players.length,skillDiff=teamSkill(0)-teamSkill(1);let WA=0,WB=0,TI=0,EA=0;
+  for(let j=0;j<b.particles.length;j++){const w=b.particles[j],wt=b.weights[j];let dist=[1],exp=0;
+    for(const set of unclaimed){const keys=setCards(set.id);let ca=0,cb=0,accessA=0,accessB=0,maxA=0,maxB=0;const per=Array(n).fill(0);
+      for(const k of keys){const o=w[b.idx[k]];if(o>=0){per[o]++;if(teamOf(o)===0)ca++;else cb++}}
+      for(let i=0;i<n;i++){if(per[i]>0){if(teamOf(i)===0){accessA++;maxA=Math.max(maxA,per[i])}else{accessB++;maxB=Math.max(maxB,per[i])}}}
+      const currentHas=per[turnActor]>0,initiative=(teamOf(turnActor)===0?1:-1)*(currentHas?.22:.06),concentration=(maxA-maxB)*.055,mobility=(accessA-accessB)*.045,z=(ca-cb)*.86+initiative+concentration+mobility+skillDiff*.22,p=clamp(sigmoid(z),.015,.985);exp+=p;
+      const nx=Array(dist.length+1).fill(0);for(let k=0;k<dist.length;k++){nx[k]+=dist[k]*(1-p);nx[k+1]+=dist[k]*p}dist=nx
+    }
+    EA+=wt*(state.scores[0]+exp);for(let k=0;k<dist.length;k++){const aa=state.scores[0]+k,bb=state.scores[1]+unclaimed.length-k,pr=wt*dist[k];if(aa>bb)WA+=pr;else if(bb>aa)WB+=pr;else TI+=pr}
+  }
+  return{a:WA,b:WB,tie:TI,expectedA:EA,expectedB:8-EA,perspective,samples:b.particles.length,ess:b.ess,correlated:true}
+}
+function latestVisualEvent(){const audit=state.audit||[];for(let i=audit.length-1;i>=0;i--){if(['ask','claim','turn','correction'].includes(audit[i].type))return audit[i]}return null}
+function sortedHand(i){const order=new Map(CARDS.map((c,j)=>[c.key,j]));return [...(state.hands[i]||[])].sort((a,b)=>(order.get(a)??999)-(order.get(b)??999))}
+function renderWinProbability(){
+  const w=matchWinEstimate(),pA=Math.round(w.a*100),pB=Math.round(w.b*100),pT=Math.max(0,100-pA-pB),resolved=Object.keys(state.claimed).length;
+  $('#winProbability').innerHTML=`<div class="forecastHead"><div><div class="eyebrow">Win forecast</div><div class="scoreInline"><b>${state.scores[0]}</b><span>${esc(teamName(0))}</span><i>·</i><span>${resolved}/8 sets</span><i>·</i><span>${esc(teamName(1))}</span><b>${state.scores[1]}</b></div></div><span class="forecastLive">LIVE</span></div><div class="winTop"><div class="winTeam"><div class="winPct">${pA}%</div><div class="winLabel">${esc(teamName(0))}</div></div><div class="winTie">${pT}% TIE</div><div class="winTeam right"><div class="winPct">${pB}%</div><div class="winLabel">${esc(teamName(1))}</div></div></div><div class="winTrack" aria-label="Win probability"><div class="winSegA" style="width:${pA}%"></div><div class="winSegTie" style="width:${pT}%"></div><div class="winSegB" style="width:${pB}%"></div></div><div class="winMeta"><span>Expected ${w.expectedA.toFixed(1)}–${w.expectedB.toFixed(1)}</span><span>${(w.samples||0).toLocaleString()} worlds</span></div>`;
+}
+function renderTableViz(){const e=latestVisualEvent();let from=null,to=null,hotKey=null,center='No moves yet',outcome='',centerSub='Hands below are the referee truth deal.';if(e?.type==='ask'){hotKey=e.key;if(e.outcome==='hit'){from=e.target;to=e.actor;center=`${cardLabel(e.key)} moved`;centerSub=`${seatName(e.target)} → ${seatName(e.actor)} · asker keeps turn`;outcome='HIT'}else{from=e.actor;to=e.target;center=`${cardLabel(e.key)} asked`;centerSub=`No card moved · turn passed to ${seatName(e.target)}`;outcome='MISS'}}else if(e?.type==='claim'){from=e.actor;center=`${setName(e.setId)} resolved`;centerSub=e.summary;outcome='CLAIM'}else if(e?.type==='turn'||e?.type==='correction'){from=e.actor;to=e.target;center='Turn moved';centerSub=`${seatName(e.turnBefore)} → ${seatName(e.turnAfter)}`;outcome='TURN'}const zone=i=>{const p=state.players[i],classes=['playerZone',i===state.current?'current':'',i===from?'moveFrom':'',i===to?'moveTo':''].filter(Boolean).join(' '),cards=ui.truthVisible?sortedHand(i).map(k=>{const c=cardByKey[k];return`<span class="miniCard ${c.suit.red?'red':''} ${k===hotKey&&i===to?'hot':''}" title="${esc(cardLabel(k))}">${cardLabel(k)}</span>`}).join(''):Array.from({length:p.count},()=>'<span class="miniBack" aria-hidden="true"></span>').join('');return`<div class="${classes}"><div class="playerTop"><div class="playerName">${esc(p.seatLabel)} · ${esc(p.name)}</div>${i===state.current?'<span class="seatNow">TURN</span>':`<span class="playerCount">${p.count} cards</span>`}</div><div class="miniHand">${cards||'<span class="tiny muted">empty</span>'}</div></div>`};const a=state.players.map((_,i)=>i).filter(i=>teamOf(i)===0).map(zone).join(''),b=state.players.map((_,i)=>i).filter(i=>teamOf(i)===1).map(zone).join('');$('#tableViz').innerHTML=`<div class="tableHeader"><div><div class="eyebrow">Table state</div><div class="title sm">Cards & movement</div></div><button class="ghostBtn" id="truthToggleBtn">${ui.truthVisible?'Hide cards':'Show cards'}</button></div><div class="teamRailLabel">${esc(teamName(0))}</div><div class="teamRail">${a}</div><div class="moveCenter"><div class="moveNode">${from!=null?esc(state.players[from].seatLabel):'START'}</div><div class="moveArrow"><b>${outcome==='HIT'?'→':outcome==='MISS'?'⇢':'↔'}</b><span>${esc(center)} · ${esc(centerSub)}</span></div><div class="moveNode">${to!=null?esc(state.players[to].seatLabel):outcome||'LIVE'}</div></div><div class="teamRail">${b}</div><div class="teamRailLabel" style="text-align:right">${esc(teamName(1))}</div>`;$('#truthToggleBtn')?.addEventListener('click',()=>{ui.truthVisible=!ui.truthVisible;renderTableViz()})}
+function renderMovePreviewArena(){const box=$('#movePreview');if(!box)return;const actor=state.current,ctrl=controllerFor(actor);if(Object.keys(state.claimed).length>=8||state.pendingTurnChoice){box.style.display='none';return}box.style.display='block';if(ctrl==='friend'){box.innerHTML=`<div class="row between"><div><div class="eyebrow">Uploaded bot decision</div><div class="title sm">Player.ask() chooses the move</div></div><span class="pill good">python</span></div><div class="small muted" style="margin-top:5px">Run the Friend Bot above. Its raw returned move, reported probability, runtime, stdout/stderr, and resulting HIT/MISS will be recorded in the Log.</div>`;return}if(ctrl==='litlens'){const claim=bestBotClaim(actor,inEndgame());if(claim){const wrongTeam=Math.max(0,claim.a.teamAll-claim.a.correct),opp=Math.max(0,1-claim.a.teamAll);box.innerHTML=`<div class="row between"><div><div class="eyebrow">LitLens declaration preview</div><div class="title sm">Declare ${esc(setName(claim.set.id))}</div></div><span class="pill">outcome tree</span></div><div class="branchGrid"><div class="branch hit"><div class="branchTitle"><span>✓ EXACT</span><span class="branchProb">${pct(claim.a.correct)}</span></div><div class="branchLine"><b>${esc(teamName(teamOf(actor)))}</b> scores the set. Declared teammate distribution is fully correct.</div></div><div class="branch miss"><div class="branchTitle"><span>OTHER OUTCOMES</span><span class="branchProb">${pct(1-claim.a.correct)}</span></div><div class="branchLine">Own team has all six but assignment is wrong: <b>${pct(wrongTeam)}</b>.<br>Opponent actually owns ≥1 card: <b>${pct(opp)}</b>.</div></div></div>`;return}}let target=null,key=null,p=null,sourceLabel='Selected move';if(controllerFor(actor)==='litlens'){const belief=getBelief(actor),r=legalRecommendations(actor,belief)[0];if(r){target=r.target;key=r.key;p=r.p;sourceLabel='LitLens recommended ask'}}else{if(inEndgame()){box.innerHTML=`<div class="row between"><div><div class="eyebrow">Move branches</div><div class="title sm">Declaration-only endgame</div></div><span class="pill">no asks</span></div><div class="small muted" style="margin-top:5px">One team has no cards, so the remaining actions are declarations rather than asks.</div>`;return}target=Number($('#targetSelect')?.value);key=ui.askCard;sourceLabel='External move preview'}if(!key||!Number.isInteger(target)){box.innerHTML=`<div class="row between"><div><div class="eyebrow">Move branches</div><div class="title sm">Choose a target and card</div></div><span class="pill">preview</span></div><div class="small muted" style="margin-top:5px">The HIT and MISS consequences will appear here before you resolve the ask.</div>`;return}const beforeA=state.players[actor].count,beforeT=state.players[target].count,hitLabel=p==null?'If hit':`${pct(p)} hit`,missLabel=p==null?'If miss':`${pct(1-p)} miss`;box.innerHTML=`<div class="row between"><div><div class="eyebrow">${esc(sourceLabel)}</div><div class="title sm">${esc(state.players[actor].name)} asks ${esc(state.players[target].name)} for ${esc(cardLabel(key))}</div></div><span class="pill">branch preview</span></div><div class="branchGrid"><div class="branch hit"><div class="branchTitle"><span>✓ HIT</span><span class="branchProb">${hitLabel}</span></div><div class="branchLine"><b>${esc(cardLabel(key))}</b> moves ${esc(state.players[target].seatLabel)} → ${esc(state.players[actor].seatLabel)}<br>Counts: ${beforeA}→${beforeA+1} / ${beforeT}→${Math.max(0,beforeT-1)}<br>Turn stays with <b>${esc(state.players[actor].name)}</b>.</div></div><div class="branch miss"><div class="branchTitle"><span>✕ MISS</span><span class="branchProb">${missLabel}</span></div><div class="branchLine">No card moves.<br>Counts stay ${beforeA} / ${beforeT}.<br>Turn passes to <b>${esc(state.players[target].name)}</b>.</div></div></div>`}
+
+// ---------- Render ----------
+function renderAllLegacy(){if(!state)return;renderWinProbability();renderScore();renderTableViz();renderTurn();renderBot();renderManual();renderMovePreview();renderStrategy();renderBoard();renderLog();renderSettings();$('#undoBtn').style.opacity=state.history.length?'1':'.35';$('#claimHint').textContent=`${state.players[state.current]?.seatLabel||'—'} turn`}
+function renderScore(){const resolved=Object.keys(state.claimed).length;$('#scoreStrip').innerHTML=`<div class="teamScore"><span class="muted">${teamName(0)}</span><div class="scoreNum">${state.scores[0]}</div></div><div class="vs">${resolved}/8 SETS</div><div class="teamScore"><span class="muted">${teamName(1)}</span><div class="scoreNum">${state.scores[1]}</div></div>`}
+function renderTurn(){
+  const a=state.current,p=state.players[a],complete=Object.keys(state.claimed).length>=8,end=inEndgame(),pending=state.pendingTurnChoice;
+  const ctrl=controllerFor(a);const badge=isLive()?(a===state.liveSeat?'YOUR TURN':'TABLE TURN'):(ctrl==='litlens'?'LITLENS':ctrl==='friend'?'FRIEND BOT':'EXTERNAL');
+  const sub=complete?'Match complete':pending?'Choose who receives the turn':end?'Declaration-only endgame':`${teamName(teamOf(a))} · ${p.count} cards`;
+  $('#turnCard').innerHTML=`<div class="turnCompact"><div class="turnPulse ${a===state.liveSeat&&isLive()?'mine':''}"></div><div class="turnCopy"><div class="eyebrow">Current turn</div><div class="turnName">${complete?'Match complete':esc(p.name)}</div><div class="small muted">${esc(sub)}</div></div><span class="turnBadge">${badge}</span></div><details class="seatStatus"><summary>All player counts</summary><div class="turnBar">${state.players.map((x,i)=>`<span class="playerChip ${i===a?'current':''} ${x.count===0?'empty':''}">${x.seatLabel} · ${esc(x.name)} · ${x.count}</span>`).join('')}</div></details>`;
+}
+function renderBotArena(){const actor=state.current,ctrl=controllerFor(actor),complete=Object.keys(state.claimed).length>=8,pending=state.pendingTurnChoice;if(complete){const a=state.scores[0],b=state.scores[1];$('#botCard').innerHTML=`<div class="eyebrow">Result</div><div class="title">${a===b?`${a}–${b} tie`:`${teamName(a>b?0:1)} wins ${Math.max(a,b)}–${Math.min(a,b)}`}</div>`;return}if(ctrl==='external'){$('#botCard').innerHTML=`<div class="row between"><div><div class="eyebrow">External turn</div><div class="title sm">Enter the other bot’s move</div></div><span class="pill warn">external</span></div><div class="note" style="margin-top:8px">${pending?'Enter the external bot’s turn-recipient choice below.':'Enter the external bot’s action below. LitLens does not show its own recommendation here.'}</div>`;return}if(ctrl==='friend'){if(!friendBotAvailable()){$('#botCard').innerHTML=`<div class="row between"><div><div class="eyebrow">Friend Bot turn</div><div class="title sm">Upload player.py first</div></div><span class="pill bad">missing</span></div><div class="note" style="margin-top:8px">The selected controller expects a player.py containing class Player with the reference Player interface.</div><button class="solidBtn" id="friendOpenSettings" style="width:100%;margin-top:10px">Open bot upload</button>`;$('#friendOpenSettings').onclick=()=>{renderSettings();showModal('#settingsModal')};return}$('#botCard').innerHTML=`<div class="row between"><div><div class="eyebrow">Uploaded Python bot</div><div class="bigAsk">${esc(state.players[actor].name)}</div><div class="why"><span>${esc(friendBotRecord.filename)}</span><span>Player.ask()</span><span>background worker</span></div></div><span class="pill ${friendBusy?'warn':'good'}">${friendBusy?'THINKING':'READY'}</span></div><div class="note" style="margin-top:9px">${pending?'The bot will call findBestNext() for the required turn choice.':'Run the uploaded Player strategy. LitLens remains the referee and automatically resolves the returned ask/declaration.'}</div><div class="actionRow"><button class="solidBtn" id="runOneBtn" ${friendBusy?'disabled':''}>${friendBusy?'Thinking…':'Run friend move'}</button><button class="ghostBtn" id="runHandoffBtn" ${friendBusy?'disabled':''}>Auto until handoff</button></div>${state.teamControllers.every(x=>x!=='external')?'<button class="ghostBtn" id="run10Btn" style="width:100%;margin-top:8px">Auto 10 bot actions</button>':''}`;$('#runOneBtn')?.addEventListener('click',()=>controllerStep());$('#runHandoffBtn')?.addEventListener('click',runUntilHandoff);$('#run10Btn')?.addEventListener('click',()=>runBotActions(10));return}if(pending){const pick=choosePendingRecipientForBot();$('#botCard').innerHTML=`<div class="eyebrow">LitLens turn choice</div><div class="bigAsk">Choose ${state.players[pick].name}</div><div class="small muted">${pending.reason==='claim-empty'?'Best inferred teammate to continue the turn.':'Opponent estimated least dangerous at exact endgame declarations.'}</div><button class="solidBtn" id="runOneBtn" style="width:100%;margin-top:11px">Make turn choice</button>`;$('#runOneBtn').onclick=()=>controllerStep();return}const claim=bestBotClaim(actor,inEndgame());if(claim){$('#botCard').innerHTML=`<div class="heroAsk"><div><div class="eyebrow">LitLens action · ${STYLE_PROFILES[playerStyle(actor)]?.label||'Adaptive'}</div><div class="bigAsk">Declare ${setName(claim.set.id)}</div><div class="why"><span>${pct(claim.a.correct)} exact declaration</span><span>${pct(claim.a.teamAll)} team owns all</span><span>${inEndgame()?'forced endgame':'positive claim EV'}</span></div></div><div class="probRing" style="--p:${Math.round(claim.a.correct*100)}%"><span>${pct(claim.a.correct)}<small>exact</small></span></div></div><div class="actionRow"><button class="solidBtn" id="runOneBtn">Run move</button><button class="ghostBtn" id="runHandoffBtn">Auto until handoff</button></div>`}else{const belief=getBelief(actor),r=legalRecommendations(actor,belief)[0];if(!r){$('#botCard').innerHTML=`<div class="title sm">No legal ask found</div><div class="small muted">Check the deal or make a declaration.</div>`;return}$('#botCard').innerHTML=`<div class="heroAsk"><div><div class="eyebrow">LitLens action · ${STYLE_PROFILES[playerStyle(actor)]?.label||'Adaptive'}</div><div class="bigAsk">Ask ${state.players[r.target].name}<br>for ${cardLabel(r.key)}</div><div class="why"><span>${pct(r.p)} hit</span><span>${pct(r.handoff)} handoff risk</span><span>${pct(r.lock)} lock-on-hit</span>${r.pattern.sweep?'<span>rank sweep</span>':''}</div></div><div class="probRing" style="--p:${Math.round(r.p*100)}%"><span>${pct(r.p)}<small>hit</small></span></div></div><div class="actionRow"><button class="solidBtn" id="runOneBtn">Run move</button><button class="ghostBtn" id="runHandoffBtn">Auto until handoff</button></div>${state.teamControllers.every(x=>x!=='external')?'<button class="ghostBtn" id="run10Btn" style="width:100%;margin-top:8px">Auto 10 bot actions</button>':''}`}$('#runOneBtn')?.addEventListener('click',()=>controllerStep());$('#runHandoffBtn')?.addEventListener('click',runUntilHandoff);$('#run10Btn')?.addEventListener('click',()=>runBotActions(10))}
+function renderManualArena(){
+  const actor=state.current,ctrl=controllerFor(actor),complete=Object.keys(state.claimed).length>=8,end=inEndgame(),pending=state.pendingTurnChoice;
+  if(complete||ctrl!=='external'){$('#manualCard').style.display='none';return}
+  $('#manualCard').style.display='block';
+  $('#manualCard').innerHTML=`<div class="row between"><div><div class="eyebrow">External action</div><div class="title sm">${esc(state.players[actor].name)}</div></div><span class="pill">${state.players[actor].seatLabel}</span></div><div id="manualForm"></div>`;
+  if(pending){$('#manualForm').innerHTML=`<label class="field" style="margin-top:10px"><span>${pending.reason==='claim-empty'?'Turn recipient':'Final declarer'}</span><select id="pendingRecipient">${pending.candidates.map(i=>`<option value="${i}">${esc(state.players[i].name)} · ${state.players[i].count} cards</option>`).join('')}</select></label><button class="solidBtn" id="chooseRecipientBtn" style="width:100%">Confirm</button>`;$('#chooseRecipientBtn').onclick=()=>chooseTurnRecipient(Number($('#pendingRecipient').value));return}
+  if(end){$('#manualForm').innerHTML=`<div class="note">Questions are over. Record the remaining declarations.</div>`;return}
+  const legalSets=SETS.filter(s=>!state.claimed[s.id]&&actorHand(actor).some(k=>cardByKey[k]?.setId===s.id));if(!legalSets.some(s=>s.id===ui.askSet))ui.askSet=legalSets[0]?.id||'SL';
+  const targets=state.players.map((p,i)=>({p,i})).filter(x=>teamOf(x.i)!==teamOf(actor)&&x.p.count>0);
+  $('#manualForm').innerHTML=`<label class="field" style="margin-top:10px"><span>Target</span><select id="targetSelect">${targets.map(x=>`<option value="${x.i}">${esc(x.p.name)} · ${x.p.count} cards</option>`).join('')}</select></label><div class="setTabs" id="askSetTabs">${SETS.map(s=>`<button class="setTab ${ui.askSet===s.id?'active':''} ${legalSets.some(x=>x.id===s.id)?'':'disabled'}" data-askset="${s.id}" ${legalSets.some(x=>x.id===s.id)?'':'disabled'}>${s.band} ${s.suit.sym}</button>`).join('')}</div><div class="cardPicker" id="askCardPicker"></div><button class="solidBtn" id="resolveAskBtn" style="width:100%;margin-top:10px">Resolve from referee deal</button>`;
+  $$('[data-askset]').forEach(b=>b.onclick=()=>{ui.askSet=b.dataset.askset;ui.askCard=null;renderAskCards()});$('#resolveAskBtn')?.addEventListener('click',()=>{const t=Number($('#targetSelect').value);if(!ui.askCard){toast('Choose the requested card');return}resolveAsk(state.current,t,ui.askCard,'external')});renderAskCards();
+}
+function renderAskCards(){const box=$('#askCardPicker');if(!box)return;const actor=state.current,set=setById[ui.askSet],hand=actorHand(actor),target=Number($('#targetSelect')?.value),showProb=controllerFor(actor)==='litlens',probs=showProb?getBelief(actor).probs:null;box.innerHTML=set.ranks.map(r=>{const k=r+set.suit.id,c=cardByKey[k],disabled=hand.includes(k)||!!state.claimed[set.id],p=showProb&&Number.isFinite(target)?probs[k]?.[target]||0:null;return`<button class="playCard ${c.suit.red?'red':''} ${ui.askCard===k?'selected':''}" data-askcard="${k}" ${disabled?'disabled':''}>${r}${c.suit.sym}${p!=null?`<span class="seatMark">${pct(p)}</span>`:''}</button>`}).join('');$$('[data-askcard]').forEach(b=>b.onclick=()=>{ui.askCard=b.dataset.askcard;renderAskCards();renderMovePreview()})}
+
+function renderEngineDiagnosticsLegacy(){const actor=state.current,belief=getBelief(actor),preset=COMPUTE_PRESETS[state.solverSamples]||COMPUTE_PRESETS[12000],style=STYLE_PROFILES[playerStyle(actor)]||STYLE_PROFILES.adaptive,w=styleWeights(actor),rows=[['Joint deal particles',belief.samples?`${belief.samples.toLocaleString()} worlds`:'fallback marginals',belief.samples?Math.min(1,belief.ess/Math.max(1,belief.samples)):0],['Historical consistency','reverse-validates every ask',1],['Opponent model',`${STYLE_PROFILES[playerStyle(actor)]?.label||'Adaptive'} · skill ${Number(state.players[actor].skill||1).toFixed(2)}`,clamp((state.players[actor].skill||1)/1.5,0,1)],['Continuation search',`${state.searchDepth||preset.depth}-ply · top ${state.searchTopK||preset.topK}`,clamp((state.searchDepth||preset.depth)/3,0,1)],['Claim solver','joint exact holder patterns',1],['Win forecast','particle-correlated set outcomes',belief.particles.length?1:.45]];$('#engineDepthBadge').textContent=`${STYLE_PROFILES[playerStyle(actor)]?.label||'Adaptive'} · ${state.searchDepth||preset.depth}-ply`;$('#engineDiagnostics').innerHTML=rows.map(r=>`<div class="diagRow"><b class="small">${r[0]}</b><div><div class="tiny muted">${r[1]}</div><div class="diagBar"><i style="width:${Math.round(r[2]*100)}%"></i></div></div><span class="styleTag">live</span></div>`).join('')+`<div class="note" style="margin-top:4px">Current action weights: hit ${w.hit.toFixed(2)}× · info ${w.info.toFixed(2)}× · lock ${w.lock.toFixed(2)}× · void ${w.void.toFixed(2)}× · handoff ${w.handoff.toFixed(2)}× · conceal ${w.conceal.toFixed(2)}×. Adaptive changes these with phase and score.</div>`}
+function renderStrategyLegacy(){const actor=state.current,belief=getBelief(actor),recs=legalRecommendations(actor,belief),styleLabel=STYLE_PROFILES[playerStyle(actor)]?.label||'Adaptive';$('#modelBadge').textContent=belief.fallback?'fast fallback':`${belief.samples.toLocaleString()} worlds · ESS ${Math.round(belief.ess)}`;$('#strategyList').innerHTML=recs.length?recs.slice(0,10).map((r,i)=>`<div class="rec"><div class="rankBadge">${i+1}</div><div><b>Ask ${state.players[r.target].name} for ${cardLabel(r.key)}</b><div class="tiny muted">${setName(r.setId)} · ${styleLabel} · handoff ${pct(r.handoff)} · lock ${pct(r.lock)} · void ${pct(r.voidChance)} · deep ${r.lookahead>=0?'+':''}${r.lookahead.toFixed(2)}</div><div class="meter"><i style="width:${Math.round(clamp(.2+r.score,0,1)*100)}%"></i></div><div class="recBranches"><span>HIT → ${cardLabel(r.key)} moves to ${state.players[actor].seatLabel}; turn stays</span><span>MISS → turn to ${state.players[r.target].seatLabel}</span></div></div><div><b>${pct(r.p)}</b><div class="tiny muted">hit</div></div></div>`).join(''):'<div class="emptyState">No legal asks. Check claim radar or endgame status.</div>';renderEngineDiagnostics();const claims=SETS.filter(s=>!state.claimed[s.id]).map(s=>({s,a:claimAnalysis(actor,s,belief)})).sort((x,y)=>y.a.correct-x.a.correct);$('#claimRadar').innerHTML=claims.map(x=>`<div class="claimRow"><div class="row between"><b>${setName(x.s.id)}</b><span class="pill ${x.a.correct>.94?'good':''}">${pct(x.a.correct)} exact</span></div><div class="small muted" style="margin-top:5px">Team owns all ${pct(x.a.teamAll)} · EV ${x.a.ev>=0?'+':''}${x.a.ev.toFixed(2)} · match Δ ${x.a.matchDelta>=0?'+':''}${x.a.matchDelta.toFixed(3)} · ${x.a.dist.map(d=>`${cardLabel(d.key)}→${state.players[d.holder].seatLabel}`).join(' · ')}</div></div>`).join('')}
+function bestOwnerLabel(key,probs){if(state.claimed[cardByKey[key].setId])return'claimed';let bi=0,b=-1;(probs[key]||[]).forEach((v,i)=>{if(v>b){b=v;bi=i}});return`${state.players[bi].seatLabel} ${pct(b)}`}
+function renderBoardLegacy(){const actor=state.current,probs=getBelief(actor).probs;$('#perspectiveBadge').textContent=`${state.players[actor].seatLabel} perspective`;$('#boardSets').innerHTML=SETS.map(s=>`<div class="boardSet"><div class="row between"><b>${s.band} ${s.suit.sym} ${s.suit.name}</b><span class="pill">${state.claimed[s.id]?'resolved':pct(setCards(s.id).reduce((a,k)=>a+teamProb(probs[k],teamOf(actor)),0)/6)+' team control'}</span></div><div class="boardCards">${s.ranks.map(r=>{const k=r+s.suit.id;return`<div class="boardCard ${s.suit.red?'red':''}"><div class="rank">${r}${s.suit.sym}</div><div class="owner">${bestOwnerLabel(k,probs)}</div></div>`}).join('')}</div></div>`).join('')}
+function renderLog(){const audit=state.audit||[],asks=audit.filter(e=>e.type==='ask'),hits=asks.filter(e=>e.outcome==='hit').length,claims=audit.filter(e=>e.type==='claim').length,solver=audit.filter(e=>e.type==='solver').length;$('#auditStats').innerHTML=`<div class="auditStat"><b>${audit.length}</b><span>entries</span></div><div class="auditStat"><b>${asks.length}</b><span>asks</span></div><div class="auditStat"><b>${asks.length?pct(hits/asks.length):'—'}</b><span>hit rate</span></div><div class="auditStat"><b>${solver}</b><span>solver calls</span></div>`;const filter=$('#logFilter')?.value||'all',q=($('#logSearch')?.value||'').trim().toLowerCase(),show=e=>{if(filter==='actions'&&!['ask','claim'].includes(e.type))return false;if(filter==='solver'&&e.type!=='solver')return false;if(filter==='turns'&&!(e.type==='turn'||e.type==='correction'||(e.type==='ask'&&e.turnBefore!==e.turnAfter)))return false;if(filter==='system'&&!['start','correction','undo','settings','legacy'].includes(e.type))return false;if(q&&!JSON.stringify(e).toLowerCase().includes(q))return false;return true},rows=[...audit].reverse().filter(show).slice(0,350);$('#logList').innerHTML=rows.length?rows.map(e=>{const time=new Date(e.at),meta=[String(e.type).toUpperCase(),e.source,e.actor!=null?`actor ${state.players[e.actor]?.seatLabel||e.actor}`:'',e.target!=null?`target ${state.players[e.target]?.seatLabel||e.target}`:'',e.outcome||''].filter(Boolean);let detail='';if(e.turnBefore!=null||e.turnAfter!=null)detail+=`<div><strong>Turn:</strong> ${esc(seatName(e.turnBefore))} → ${esc(seatName(e.turnAfter))}</div>`;if(e.countsBefore&&e.countsAfter)detail+=`<div><strong>Card counts:</strong> ${e.countsBefore.join(' / ')} → ${e.countsAfter.join(' / ')}</div>`;if(e.scoresBefore&&e.scoresAfter)detail+=`<div><strong>Score:</strong> ${e.scoresBefore.join('–')} → ${e.scoresAfter.join('–')}</div>`;if(e.details){const d=e.details;if(d.halfSuit)detail+=`<div><strong>Half-suit:</strong> ${esc(d.halfSuit)}</div>`;if(d.turnRule)detail+=`<div><strong>Rule applied:</strong> ${esc(d.turnRule)}</div>`;if(d.cardTransfer)detail+=`<div><strong>Transfer:</strong> ${esc(d.cardTransfer)}</div>`;if(d.mode==='ask'&&d.chosen){detail+=`<div class="auditGrid"><div><strong>Hit:</strong> ${pct(d.chosen.hitProbability)}</div><div><strong>Score:</strong> ${Number(d.chosen.score).toFixed(3)}</div><div><strong>Handoff:</strong> ${pct(d.chosen.handoffRisk)}</div><div><strong>Lock:</strong> ${pct(d.chosen.lockOnHit)}</div><div><strong>Void:</strong> ${pct(d.chosen.voidOnHit)}</div><div><strong>2-ply:</strong> ${Number(d.chosen.lookahead||0).toFixed(3)}</div></div><div><strong>Belief compute:</strong> ${(d.samples||0).toLocaleString()} worlds · ESS ${Math.round(d.ess||0)}${d.fallback?' · fallback':''}</div>`;if(d.topAlternatives?.length)detail+=`<div class="auditAlternatives"><strong>Ranked alternatives:</strong>${d.topAlternatives.map(a=>`<div>#${a.rank} ${esc(a.card)} from ${esc(a.target)} · hit ${pct(a.hitProbability)} · score ${Number(a.score).toFixed(3)} · handoff ${pct(a.handoffRisk)}</div>`).join('')}</div>`}if(d.mode==='claim')detail+=`<div><strong>Claim model:</strong> exact ${pct(d.exactProbability)} · team-all ${pct(d.teamAllProbability)} · EV ${Number(d.claimEV).toFixed(3)} · match Δ ${Number(d.matchDelta).toFixed(3)}</div>`;if(d.declared)detail+=`<div><strong>Declared:</strong> ${d.declared.map(esc).join(' · ')}</div>`;if(d.actualAfterReveal)detail+=`<div><strong>Revealed actual:</strong> ${d.actualAfterReveal.map(esc).join(' · ')}</div>`;if(d.pendingTurnChoice)detail+=`<div><strong>Pending turn choice:</strong> ${esc(d.pendingTurnChoice.reason)} · ${d.pendingTurnChoice.candidates.map(esc).join(', ')}</div>`;if(d.controllers)detail+=`<div><strong>Controllers:</strong> A ${esc(d.controllers[0])} · B ${esc(d.controllers[1])}</div>`;if(d.revertedAfterSeq)detail+=`<div><strong>Reverted after audit entry:</strong> #${esc(d.revertedAfterSeq)}</div>`}return`<details class="auditEntry" data-type="${esc(e.type)}"><summary class="auditSummary"><div class="auditSeq">#${String(e.seq).padStart(3,'0')}</div><div class="auditMain"><b>${esc(e.summary)}</b><div class="auditMeta">${meta.map(m=>`<span>${esc(m)}</span>`).join('')}</div></div><div class="auditTime">${time.toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit'})}</div></summary>${detail?`<div class="auditDetails">${detail}</div>`:''}</details>`}).join(''):'<div class="emptyState">No audit entries match this filter.</div>';$('#auditIntegrityBadge').textContent=`${audit.length} append-only entries`}
+function renderSettingsLegacy(){$('#settingsTeamA').value=state.teamControllers[0];$('#settingsTeamB').value=state.teamControllers[1];$('#solverSamples').value=String(state.solverSamples||12000);$('#correctTurnSelect').innerHTML=state.players.map((p,i)=>({p,i})).filter(x=>x.p.count>0).map(x=>`<option value="${x.i}" ${x.i===state.current?'selected':''}>${x.p.seatLabel} · ${x.p.name}</option>`).join('');const styleOpts=Object.entries(STYLE_PROFILES).map(([k,v])=>({k,label:v.label}));$('#skillSettings').innerHTML=state.players.map((p,i)=>`<div class="grid2"><label class="field"><span>${p.seatLabel} ${p.name} · reasoning strength</span><select data-skill="${i}"><option value="0.7" ${p.skill<.85?'selected':''}>Casual</option><option value="1" ${p.skill>=.85&&p.skill<1.2?'selected':''}>Normal</option><option value="1.35" ${p.skill>=1.2?'selected':''}>Shark</option></select></label><label class="field"><span>${p.seatLabel} · play style</span><select data-style="${i}">${styleOpts.map(o=>`<option value="${o.k}" ${playerStyle(i)===o.k?'selected':''}>${o.label}</option>`).join('')}</select></label></div>`).join('');$$('[data-skill]').forEach(s=>s.onchange=()=>{state.players[Number(s.dataset.skill)].skill=Number(s.value);beliefCache.clear();decisionCache.clear();save();renderAll()});$$('[data-style]').forEach(s=>s.onchange=()=>{state.players[Number(s.dataset.style)].style=s.value;beliefCache.clear();decisionCache.clear();save();renderAll()})}
+function renderClaimModalLegacy(){const actor=state.current,sets=SETS.filter(s=>!state.claimed[s.id]);$('#claimSetSelect').innerHTML=sets.map(s=>`<option value="${s.id}">${s.band} ${s.suit.sym} ${s.suit.name}</option>`).join('');renderClaimAssignments();$('#claimHint').textContent=`${state.players[actor].name} only`}
+function renderClaimAssignmentsLegacy(){const sel=$('#claimSetSelect');if(!sel||!sel.value)return;const set=setById[sel.value],actor=state.current,mates=state.players.map((p,i)=>({p,i})).filter(x=>teamOf(x.i)===teamOf(actor)&&x.p.count>0);$('#claimAssignments').innerHTML=set.ranks.map(r=>{const k=r+set.suit.id;return`<label class="field"><span>${cardLabel(k)} holder</span><select data-claim-card="${k}">${mates.map(x=>`<option value="${x.i}">${x.p.name}</option>`).join('')}</select></label>`}).join('')}
+
+
+function renderTableViz(){
+  const e=latestVisualEvent();let from=null,to=null,hotKey=null,center='No moves yet',outcome='',centerSub=isLive()?'Your exact cards are shown; everyone else stays hidden.':'Hands below are the referee truth deal.';
+  if(e?.type==='ask'){hotKey=e.key;if(e.outcome==='hit'){from=e.target;to=e.actor;center=`${cardLabel(e.key)} moved`;centerSub=`${seatName(e.target)} → ${seatName(e.actor)} · asker keeps turn`;outcome='HIT'}else{from=e.actor;to=e.target;center=`${cardLabel(e.key)} asked`;centerSub=`No card moved · turn passed to ${seatName(e.target)}`;outcome='MISS'}}
+  else if(e?.type==='claim'){from=e.actor;center=`${setName(e.setId)} resolved`;centerSub=e.summary;outcome='CLAIM'}else if(e?.type==='turn'||e?.type==='correction'){from=e.actor;to=e.target;center='Turn moved';centerSub=`${seatName(e.turnBefore)} → ${seatName(e.turnAfter)}`;outcome='TURN'}
+  const zone=i=>{const p=state.players[i],classes=['playerZone',i===state.current?'current':'',i===from?'moveFrom':'',i===to?'moveTo':''].filter(Boolean).join(' ');
+    let cards='';
+    if(isLive()){
+      cards=i===state.liveSeat?sortedHand(i).map(k=>{const c=cardByKey[k];return`<span class="miniCard ${c.suit.red?'red':''} ${k===hotKey&&i===to?'hot':''}">${cardLabel(k)}</span>`}).join(''):Array.from({length:p.count},()=>'<span class="miniBack" aria-hidden="true"></span>').join('');
+    }else{
+      cards=ui.truthVisible?sortedHand(i).map(k=>{const c=cardByKey[k];return`<span class="miniCard ${c.suit.red?'red':''} ${k===hotKey&&i===to?'hot':''}">${cardLabel(k)}</span>`}).join(''):Array.from({length:p.count},()=>'<span class="miniBack" aria-hidden="true"></span>').join('');
+    }
+    return`<div class="${classes}"><div class="playerTop"><div class="playerName">${esc(p.seatLabel)} · ${esc(p.name)}${isLive()&&i===state.liveSeat?' · YOU':''}</div>${i===state.current?'<span class="seatNow">TURN</span>':`<span class="playerCount">${p.count} cards</span>`}</div><div class="miniHand">${cards||'<span class="tiny muted">empty</span>'}</div></div>`};
+  const a=state.players.map((_,i)=>i).filter(i=>teamOf(i)===0).map(zone).join(''),b=state.players.map((_,i)=>i).filter(i=>teamOf(i)===1).map(zone).join('');
+  $('#tableViz').innerHTML=`<div class="tableHeader"><div><div class="eyebrow">${isLive()?'Table state':'Table state'}</div><div class="title sm">Cards & movement</div></div>${isLive()?'':`<button class="ghostBtn" id="truthToggleBtn">${ui.truthVisible?'Hide cards':'Show cards'}</button>`}</div><div class="teamRailLabel">${esc(teamName(0))}</div><div class="teamRail">${a}</div><div class="moveCenter"><div class="moveNode">${from!=null?esc(state.players[from].seatLabel):'START'}</div><div class="moveArrow"><b>${outcome==='HIT'?'→':outcome==='MISS'?'⇢':'↔'}</b><span>${esc(center)} · ${esc(centerSub)}</span></div><div class="moveNode">${to!=null?esc(state.players[to].seatLabel):outcome||'LIVE'}</div></div><div class="teamRail">${b}</div><div class="teamRailLabel" style="text-align:right">${esc(teamName(1))}</div>`;
+  $('#truthToggleBtn')?.addEventListener('click',()=>{ui.truthVisible=!ui.truthVisible;renderTableViz()});
+}
+function renderBot(){
+  if(!isLive())return renderBotArena();
+  const actor=state.current,me=state.liveSeat,complete=Object.keys(state.claimed).length>=8,pending=state.pendingTurnChoice;
+  if(complete){const a=state.scores[0],b=state.scores[1];$('#botCard').style.display='block';$('#botCard').innerHTML=`<div class="eyebrow">Final</div><div class="title">${a===b?`${a}–${b} tie`:`${esc(teamName(a>b?0:1))} wins ${Math.max(a,b)}–${Math.min(a,b)}`}</div>`;return}
+  $('#botCard').style.display='block';
+  if(actor!==me){$('#botCard').innerHTML=`<div class="waitingAction"><div><div class="eyebrow">Opponent / teammate turn</div><div class="title sm">Watch the table</div><div class="small muted">Record ${esc(state.players[actor].name)}’s ask below.</div></div><span class="waitMark">●</span></div>`;return}
+  if(pending){$('#botCard').innerHTML=`<div class="eyebrow">Your turn choice</div><div class="title sm">Choose who receives the turn below</div>`;return}
+  const claim=bestBotClaim(me,inEndgame());
+  if(claim){$('#botCard').innerHTML=`<div class="actionLabel">LITLENS RECOMMENDS</div><div class="heroAsk"><div><div class="bigAsk">Declare ${setName(claim.set.id)}</div><div class="why"><span>${pct(claim.a.correct)} exact</span><span>${pct(claim.a.teamAll)} team-owned</span></div></div><div class="probRing" style="--p:${Math.round(claim.a.correct*100)}%"><span>${pct(claim.a.correct)}<small>exact</small></span></div></div><button class="solidBtn primaryWide" id="liveOpenClaimBtn">Make this declaration</button>`;$('#liveOpenClaimBtn').onclick=()=>{renderClaimModal();showModal('#claimModal')};return}
+  const belief=getBelief(me),r=legalRecommendations(me,belief)[0];
+  if(!r){$('#botCard').innerHTML=`<div class="title sm">No legal ask found</div><div class="small muted">Check the claim radar.</div>`;return}
+  $('#botCard').innerHTML=`<div class="actionLabel">LITLENS RECOMMENDS</div><div class="heroAsk"><div><div class="bigAsk">Ask ${esc(state.players[r.target].name)}<br><span class="askedCard">${cardLabel(r.key)}</span></div><div class="why"><span>${pct(r.p)} hit</span><span>${pct(r.handoff)} handoff risk</span><span>${pct(r.lock)} lock chance</span></div></div><div class="probRing" style="--p:${Math.round(r.p*100)}%"><span>${pct(r.p)}<small>hit</small></span></div></div><div class="branchHint"><span><b>HIT</b> · card comes to you · keep turn</span><span><b>MISS</b> · ${esc(state.players[r.target].name)} gets turn</span></div><div class="outcomeButtons"><button class="solidBtn" id="liveRecHit">HIT</button><button class="ghostBtn missBtn" id="liveRecMiss">MISS</button></div>`;
+  $('#liveRecHit').onclick=()=>resolveLiveAsk(me,r.target,r.key,'yes','litlens-live');$('#liveRecMiss').onclick=()=>resolveLiveAsk(me,r.target,r.key,'no','litlens-live');
+}
+function renderManual(){
+  if(!isLive())return renderManualArena();
+  const actor=state.current,complete=Object.keys(state.claimed).length>=8,pending=state.pendingTurnChoice,end=inEndgame();
+  if(complete||actor===state.liveSeat){$('#manualCard').style.display='none';return}
+  $('#manualCard').style.display='block';
+  $('#manualCard').innerHTML=`<div class="row between"><div><div class="eyebrow">Record table action</div><div class="title sm">${esc(state.players[actor].name)}</div></div><span class="pill">${esc(state.players[actor].seatLabel)}</span></div><div id="manualForm"></div>`;
+  if(pending){$('#manualForm').innerHTML=`<label class="field" style="margin-top:10px"><span>${pending.reason==='claim-empty'?'Turn recipient':'Final declarer'}</span><select id="pendingRecipient">${pending.candidates.map(i=>`<option value="${i}">${esc(state.players[i].name)} · ${state.players[i].count} cards</option>`).join('')}</select></label><button class="solidBtn" id="chooseRecipientBtn" style="width:100%">Confirm</button>`;$('#chooseRecipientBtn').onclick=()=>chooseTurnRecipient(Number($('#pendingRecipient').value));return}
+  if(end){$('#manualForm').innerHTML=`<div class="note" style="margin-top:10px">Questions are over. Record the remaining declarations.</div>`;return}
+  const legalSets=SETS.filter(s=>!state.claimed[s.id]);if(!legalSets.some(s=>s.id===ui.askSet))ui.askSet=legalSets[0]?.id||'SL';
+  const targets=state.players.map((p,i)=>({p,i})).filter(x=>teamOf(x.i)!==teamOf(actor)&&x.p.count>0);
+  $('#manualForm').innerHTML=`<label class="field" style="margin-top:10px"><span>Target</span><select id="targetSelect">${targets.map(x=>`<option value="${x.i}">${esc(x.p.name)} · ${x.p.count} cards</option>`).join('')}</select></label><div class="setTabs" id="askSetTabs">${SETS.map(s=>`<button class="setTab ${ui.askSet===s.id?'active':''}" data-askset="${s.id}">${s.band} ${s.suit.sym}</button>`).join('')}</div><div class="cardPicker" id="askCardPicker"></div><div class="outcomeButtons"><button class="solidBtn" id="recordLiveHit">HIT</button><button class="ghostBtn missBtn" id="recordLiveMiss">MISS</button></div>`;
+  $$('[data-askset]').forEach(b=>b.onclick=()=>{ui.askSet=b.dataset.askset;ui.askCard=null;renderAskCards()});renderAskCards();
+  $('#recordLiveHit').onclick=()=>{const t=Number($('#targetSelect').value);if(!ui.askCard){toast('Choose the requested card');return}resolveLiveAsk(actor,t,ui.askCard,'yes','live-table')};
+  $('#recordLiveMiss').onclick=()=>{const t=Number($('#targetSelect').value);if(!ui.askCard){toast('Choose the requested card');return}resolveLiveAsk(actor,t,ui.askCard,'no','live-table')};
+}
+function renderMovePreview(){
+  if(!isLive())return renderMovePreviewArena();
+  const box=$('#movePreview'),actor=state.current;if(Object.keys(state.claimed).length>=8||state.pendingTurnChoice){box.style.display='none';return}box.style.display='block';
+  if(actor===state.liveSeat){const r=legalRecommendations(state.liveSeat,getBelief(state.liveSeat))[0];if(!r){box.innerHTML=`<div class="eyebrow">Outcome preview</div><div class="small muted">No legal recommended ask.</div>`;return}box.innerHTML=`<div class="row between"><div><div class="eyebrow">If you follow LitLens</div><div class="title sm">${cardLabel(r.key)} from ${esc(state.players[r.target].name)}</div></div><span class="pill">${pct(r.p)} HIT</span></div><div class="branchGrid" style="margin-top:9px"><div class="branch hit"><b>HIT · ${pct(r.p)}</b><span>${cardLabel(r.key)} enters your hand · you keep the turn</span></div><div class="branch miss"><b>MISS · ${pct(1-r.p)}</b><span>No card moves · ${esc(state.players[r.target].name)} receives the turn</span></div></div>`}
+  else{const target=$('#targetSelect'),t=target?Number(target.value):null;box.innerHTML=`<div class="row between"><div><div class="eyebrow">Table mechanics</div><div class="title sm">${esc(state.players[actor].name)} is asking</div></div><span class="pill">record outcome</span></div><div class="branchGrid" style="margin-top:9px"><div class="branch hit"><b>HIT</b><span>Requested card moves to ${esc(state.players[actor].name)} · turn stays</span></div><div class="branch miss"><b>MISS</b><span>No transfer · turn goes to ${t!=null?esc(state.players[t]?.name||'target'):'the target'}</span></div></div>`}
+}
+function renderEngineDiagnostics(){
+  const actor=solverPerspective(),belief=getBelief(actor),preset=COMPUTE_PRESETS[state.solverSamples]||COMPUTE_PRESETS[12000],w=styleWeights(actor),rows=[['Joint deal particles',belief.samples?`${belief.samples.toLocaleString()} worlds`:'fallback marginals',belief.samples?Math.min(1,belief.ess/Math.max(1,belief.samples)):0],['Historical consistency','reverse-validates every public ask',1],['Opponent model',`${STYLE_PROFILES[playerStyle(actor)]?.label||'Adaptive'} · player styles learned/assigned`,1],['Continuation search',`${state.searchDepth||preset.depth}-ply · top ${state.searchTopK||preset.topK}`,clamp((state.searchDepth||preset.depth)/3,0,1)],['Claim solver','joint exact holder patterns',1],['Win forecast','particle-correlated set outcomes',belief.particles.length?1:.45]];
+  $('#engineDepthBadge').textContent=`${STYLE_PROFILES[playerStyle(actor)]?.label||'Adaptive'} · ${state.searchDepth||preset.depth}-ply`;$('#engineDiagnostics').innerHTML=rows.map(r=>`<div class="diagRow"><b class="small">${r[0]}</b><div><div class="tiny muted">${r[1]}</div><div class="diagBar"><i style="width:${Math.round(r[2]*100)}%"></i></div></div><span class="styleTag">live</span></div>`).join('')+`<div class="note" style="margin-top:4px">Action weights: hit ${w.hit.toFixed(2)}× · info ${w.info.toFixed(2)}× · lock ${w.lock.toFixed(2)}× · void ${w.void.toFixed(2)}× · handoff ${w.handoff.toFixed(2)}× · conceal ${w.conceal.toFixed(2)}×.</div>`;
+}
+function renderStrategy(){
+  const actor=solverPerspective(),belief=getBelief(actor),styleLabel=STYLE_PROFILES[playerStyle(actor)]?.label||'Adaptive';
+  $('#modelBadge').textContent=belief.fallback?'fast fallback':`${belief.samples.toLocaleString()} worlds · ESS ${Math.round(belief.ess)}`;
+  if(isLive()&&state.current!==actor){$('#strategyList').innerHTML=`<div class="emptyState">It is ${esc(state.players[state.current].name)}’s turn. LitLens is maintaining your belief state; your ranked asks will become actionable when the turn returns to you.</div>`}
+  else{const recs=legalRecommendations(actor,belief);$('#strategyList').innerHTML=recs.length?recs.slice(0,10).map((r,i)=>`<div class="rec"><div class="rankBadge">${i+1}</div><div><b>Ask ${esc(state.players[r.target].name)} for ${cardLabel(r.key)}</b><div class="tiny muted">${setName(r.setId)} · ${styleLabel} · handoff ${pct(r.handoff)} · lock ${pct(r.lock)} · void ${pct(r.voidChance)} · deep ${r.lookahead>=0?'+':''}${r.lookahead.toFixed(2)}</div><div class="meter"><i style="width:${Math.round(clamp(.2+r.score,0,1)*100)}%"></i></div><div class="recBranches"><span>HIT → ${cardLabel(r.key)} moves to ${state.players[actor].seatLabel}; turn stays</span><span>MISS → turn to ${state.players[r.target].seatLabel}</span></div></div><div><b>${pct(r.p)}</b><div class="tiny muted">hit</div></div></div>`).join(''):'<div class="emptyState">No legal asks. Check claim radar.</div>'}
+  renderEngineDiagnostics();const claims=SETS.filter(s=>!state.claimed[s.id]).map(s=>({s,a:claimAnalysis(actor,s,belief)})).sort((x,y)=>y.a.correct-x.a.correct);$('#claimRadar').innerHTML=claims.map(x=>`<div class="claimRow"><div class="row between"><b>${setName(x.s.id)}</b><span class="pill ${x.a.correct>.94?'good':''}">${pct(x.a.correct)} exact</span></div><div class="small muted" style="margin-top:5px">Team owns all ${pct(x.a.teamAll)} · EV ${x.a.ev>=0?'+':''}${x.a.ev.toFixed(2)} · match Δ ${x.a.matchDelta>=0?'+':''}${x.a.matchDelta.toFixed(3)} · ${x.a.dist.map(d=>`${cardLabel(d.key)}→${state.players[d.holder].seatLabel}`).join(' · ')}</div></div>`).join('');
+}
+function renderBoard(){const actor=solverPerspective(),probs=getBelief(actor).probs;$('#perspectiveBadge').textContent=`${state.players[actor].seatLabel}${isLive()?' · your':' '} perspective`;$('#boardSets').innerHTML=SETS.map(s=>`<div class="boardSet"><div class="row between"><b>${s.band} ${s.suit.sym} ${s.suit.name}</b><span class="pill">${state.claimed[s.id]?'resolved':pct(setCards(s.id).reduce((a,k)=>a+teamProb(probs[k],teamOf(actor)),0)/6)+' team control'}</span></div><div class="boardCards">${s.ranks.map(r=>{const k=r+s.suit.id;return`<div class="boardCard ${s.suit.red?'red':''}"><div class="rank">${r}${s.suit.sym}</div><div class="owner">${bestOwnerLabel(k,probs)}</div></div>`}).join('')}</div></div>`).join('')}
+function renderSettings(){
+  $('#controllerSettingsGrid').style.display=isLive()?'none':'grid';$('#settingsFriendBotPanel').style.display=isLive()?'none':'block';$('#settingsTeamA').value=state.teamControllers[0];$('#settingsTeamB').value=state.teamControllers[1];$('#solverSamples').value=String(state.solverSamples||12000);$('#correctTurnSelect').innerHTML=state.players.map((p,i)=>({p,i})).filter(x=>x.p.count>0).map(x=>`<option value="${x.i}" ${x.i===state.current?'selected':''}>${x.p.seatLabel} · ${x.p.name}</option>`).join('');
+  const styleOpts=Object.entries(STYLE_PROFILES).map(([k,v])=>({k,label:v.label}));$('#skillSettings').innerHTML=state.players.map((p,i)=>`<div class="grid2"><label class="field"><span>${p.seatLabel} ${p.name}${isLive()&&i===state.liveSeat?' · YOU':''} · reasoning strength</span><select data-skill="${i}"><option value="0.7" ${p.skill<.85?'selected':''}>Casual</option><option value="1" ${p.skill>=.85&&p.skill<1.2?'selected':''}>Normal</option><option value="1.35" ${p.skill>=1.2?'selected':''}>Shark</option></select></label><label class="field"><span>${p.seatLabel} · play style</span><select data-style="${i}">${styleOpts.map(o=>`<option value="${o.k}" ${playerStyle(i)===o.k?'selected':''}>${o.label}</option>`).join('')}</select></label></div>`).join('');
+  renderFriendBotPanels();
+  $$('[data-skill]').forEach(s=>s.onchange=()=>{state.players[Number(s.dataset.skill)].skill=Number(s.value);beliefCache.clear();decisionCache.clear();save();renderAll()});$$('[data-style]').forEach(s=>s.onchange=()=>{state.players[Number(s.dataset.style)].style=s.value;beliefCache.clear();decisionCache.clear();save();renderAll()});
+}
+function renderClaimModal(){
+  const actor=state.current,sets=SETS.filter(s=>!state.claimed[s.id]);$('#claimSetSelect').innerHTML=sets.map(s=>`<option value="${s.id}">${s.band} ${s.suit.sym} ${s.suit.name}</option>`).join('');$('#liveClaimResultWrap').style.display=isLive()?'block':'none';if(isLive())$('#liveClaimResult').value=String(teamOf(actor));renderClaimAssignments();$('#claimHint').textContent=`${state.players[actor].name} only`;
+}
+function renderClaimAssignments(){
+  const sel=$('#claimSetSelect');if(!sel||!sel.value)return;const set=setById[sel.value],actor=state.current;
+  const holders=isLive()?state.players.map((p,i)=>({p,i})).filter(x=>x.p.count>0):state.players.map((p,i)=>({p,i})).filter(x=>teamOf(x.i)===teamOf(actor)&&x.p.count>0);
+  $('#claimAssignments').innerHTML=(isLive()?`<div class="eyebrow" style="margin:8px 0">Actual holders after reveal</div>`:'')+set.ranks.map(r=>{const k=r+set.suit.id;return`<label class="field"><span>${cardLabel(k)} holder</span><select data-claim-card="${k}">${holders.map(x=>`<option value="${x.i}">${esc(x.p.name)} · ${x.p.seatLabel}</option>`).join('')}</select></label>`}).join('');
+}
+function renderAll(){if(!state)return;renderFriendBotPanels();$('#headerSub').textContent=isLive()?`Live Assist · ${state.players[state.liveSeat]?.seatLabel||'your seat'}`:'3v3 Arena';renderWinProbability();renderScore();renderTableViz();renderTurn();renderBot();renderManual();renderMovePreview();renderStrategy();renderBoard();renderLog();renderSettings();$('#undoBtn').style.opacity=state.history.length?'1':'.35';$('#claimHint').textContent=`${state.players[state.current]?.seatLabel||'—'} turn`}
+
+// ---------- Events ----------
+function installPressFeedback(){document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled)b.classList.add('is-pressed')});for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,()=>$$('button.is-pressed').forEach(b=>b.classList.remove('is-pressed')),true)}
+installPressFeedback();
+
+$$('.navBtn').forEach(b=>b.onclick=()=>{ui.screen=b.dataset.screen;$$('.navBtn').forEach(x=>x.classList.toggle('active',x===b));$$('.screen').forEach(s=>s.classList.remove('active'));$(`#${ui.screen}Screen`).classList.add('active');if(ui.screen==='strategy')renderStrategy();if(ui.screen==='board')renderBoard()});$$('.closeModal').forEach(b=>b.onclick=hideModals);$$('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m&&m.id!=='setupModal')hideModals()}));$('#undoBtn').onclick=undo;$('#settingsBtn').onclick=()=>{renderSettings();showModal('#settingsModal')};$('#matchMode').onchange=e=>{setupMode=e.target.value;setupHands=Array.from({length:6},()=>new Set());setupSeat=setupMode==='live'?Number($('#liveSeat').value||0):0;$('#handPaste').value='';renderSetup()};$('#liveSeat').onchange=e=>{setupLiveSeat=Number(e.target.value)||0;setupSeat=setupLiveSeat;setupHands=Array.from({length:6},()=>new Set());$('#handPaste').value='';renderSetup()};$('#teamAController').onchange=()=>{renderFriendBotPanels();renderDeal()};$('#teamBController').onchange=()=>{renderFriendBotPanels();renderDeal()};$('#applyPasteBtn').onclick=applyPaste;$('#startArenaBtn').onclick=startArena;$('#manualClaimBtn').onclick=()=>{renderClaimModal();showModal('#claimModal')};$('#claimSetSelect').onchange=renderClaimAssignments;$('#resolveClaimBtn').onclick=()=>{const setId=$('#claimSetSelect').value;if(!setId)return;const dist=$$('[data-claim-card]').map(s=>({key:s.dataset.claimCard,holder:Number(s.value)}));if(isLive())resolveLiveClaim(state.current,setId,dist,$('#liveClaimResult').value,'live-table');else resolveClaimTruth(state.current,setId,dist,controllerFor(state.current)==='external'?'external':'manual-override')};$('#recomputeBtn').onclick=()=>{beliefCache.clear();decisionCache.clear();renderAll();toast('Beliefs recomputed')};$('#settingsTeamA').onchange=e=>{const before=state.teamControllers[0];state.teamControllers[0]=e.target.value;friendMatchSignature=null;recordAudit('settings',{summary:`SETTINGS · Team A controller ${before} → ${e.target.value}`,source:'manual',details:{team:'A',before,after:e.target.value}});save();renderAll();if(state.teamControllers.includes('friend'))ensureFriendMatch().catch(()=>{})};$('#settingsTeamB').onchange=e=>{const before=state.teamControllers[1];state.teamControllers[1]=e.target.value;friendMatchSignature=null;recordAudit('settings',{summary:`SETTINGS · Team B controller ${before} → ${e.target.value}`,source:'manual',details:{team:'B',before,after:e.target.value}});save();renderAll();if(state.teamControllers.includes('friend'))ensureFriendMatch().catch(()=>{})};$('#solverSamples').onchange=e=>{const before=state.solverSamples||12000,v=Number(e.target.value)||12000,p=COMPUTE_PRESETS[v]||COMPUTE_PRESETS[12000];state.solverSamples=p.samples;state.searchDepth=p.depth;state.searchTopK=p.topK;state.branchParticles=p.branchParticles;recordAudit('settings',{summary:`SETTINGS · compute ${before.toLocaleString()} → ${state.solverSamples.toLocaleString()} worlds · ${state.searchDepth}-ply`,source:'manual',details:{before,after:state.solverSamples,depth:state.searchDepth,topK:state.searchTopK}});beliefCache.clear();decisionCache.clear();save();renderAll();toast('Compute profile updated')};$('#correctTurnBtn').onclick=()=>{const i=Number($('#correctTurnSelect').value);if(!Number.isInteger(i)||state.players[i].count<=0)return;const before=state.current,countsBefore=countsNow(),scoresBefore=scoreNow();snapshot();state.current=i;addLog('turn',`Manual correction: turn set to ${state.players[i].name}`);recordAudit('correction',{summary:`MANUAL TURN CORRECTION · ${seatName(before)} → ${seatName(i)}`,source:'manual',actor:before,target:i,turnBefore:before,turnAfter:i,countsBefore,countsAfter:countsNow(),scoresBefore,scoresAfter:scoreNow(),details:{reason:'emergency correction'}});beliefCache.clear();decisionCache.clear();save();hideModals();renderAll()};$('#newGameBtn').onclick=()=>{autoToken++;friendMatchSignature=null;try{localStorage.removeItem(STORAGE)}catch(e){}setupMode='live';setupLiveSeat=0;state=freshState(6,'live');setupHands=Array.from({length:6},()=>new Set());setupSeat=0;hideModals();renderSetup();showModal('#setupModal')};$('#logFilter').onchange=renderLog;$('#logSearch').oninput=renderLog;$('#exportTxtBtn').onclick=()=>downloadAudit('txt');$('#exportJsonBtn').onclick=()=>downloadAudit('json');
+if(load()){normalizeEndgameTurn();renderAll()}else{setupMode='live';setupLiveSeat=0;state=freshState(6,'live');renderSetup();showModal('#setupModal')}
+})();
+</script>
+</body>
+</html>
